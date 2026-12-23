@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ScanLine, Plus } from "lucide-react";
-import { FAQ_ITEMS, REQUEST_PATH } from "@/features/tutor-leads/content";
+import { ArrowRight, ArrowUpRight, ScanLine } from "lucide-react";
+import { REQUEST_PATH } from "@/features/tutor-leads/content";
 import { subjectNav } from "@/lib/constants/navigation";
-import { Gallery } from "./gallery";
+import Image from "next/image";
+import { Faq } from "./faq";
 import { Lab } from "./lab";
 import "./mimir.css";
 
@@ -50,7 +51,9 @@ export function LandingPage({ teacher }: { teacher?: TeacherProfile }) {
               </Link>
             </div>
           </div>
-          <Gallery />
+          <div className="helix" aria-hidden="true">
+            <Image src="/mimir/wave.webp" alt="" fill unoptimized preload />
+          </div>
         </section>
         <section className="subjects" id="subjects" aria-label="Предметы">
           {subjectNav.map((subject, i) => (
@@ -91,20 +94,7 @@ export function LandingPage({ teacher }: { teacher?: TeacherProfile }) {
             </Link>
           </div>
         </section>
-        <section className="faq reveal">
-          <h2>Вопросы и ответы</h2>
-          <div>
-            {FAQ_ITEMS.map((item) => (
-              <details key={item.question}>
-                <summary>
-                  {item.question}
-                  <Plus />
-                </summary>
-                <p>{item.answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
+        <Faq />
       </div>
     </div>
   );

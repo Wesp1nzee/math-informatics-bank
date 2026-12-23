@@ -32,10 +32,15 @@ export default async function ArticlesPage() {
         ])}
       />
       <PageHero
+        illustration="articles"
         breadcrumbs={[{ name: "Главная", href: "/" }, { name: "Статьи" }]}
-        eyebrow="Разборы и идеи"
-        title="Как думать, а не заучивать"
-        description="Разбираю задачи, ошибки и способы мышления, которые помогают решать быстрее и увереннее."
+        eyebrow="Библиотека"
+        title={
+          <>
+            Статьи и <em>разборы</em>
+          </>
+        }
+        description="От первой идеи до ответа. Изучай приёмы решения и проверяй себя на примерах из ОГЭ и ЕГЭ."
       />
 
       <Section bordered>

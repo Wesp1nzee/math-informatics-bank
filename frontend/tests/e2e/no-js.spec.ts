@@ -44,7 +44,7 @@ test.describe("no-JavaScript fallback", () => {
 
   test("the static figure and solution are available", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".poster")).toBeVisible();
+    await expect(page.locator(".helix img")).toBeVisible();
     await expect(page.getByText("При x = 2 получаем 2² − 1 = 3.")).toBeVisible();
   });
 });

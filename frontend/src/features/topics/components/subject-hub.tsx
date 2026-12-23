@@ -30,9 +30,10 @@ export async function SubjectHub({ subject }: { subject: TaskSubject }) {
         ])}
       />
       <PageHero
+        illustration={subject}
         breadcrumbs={[{ name: "Главная", href: "/" }, { name: content.label }]}
-        eyebrow={content.eyebrow}
-        title={content.title}
+        eyebrow="ОГЭ и ЕГЭ"
+        title={content.label}
         description={content.description}
       />
 

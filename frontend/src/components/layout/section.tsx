@@ -22,11 +22,7 @@ export function Section({
     <section
       id={id}
       aria-labelledby={labelledBy}
-      className={cn(
-        bordered && "border-line border-t",
-        "desk:py-[88px] py-14 md:py-[88px]",
-        className,
-      )}
+      className={cn(bordered && "border-line border-t", "py-10 md:py-16", className)}
     >
       <Container>{children}</Container>
     </section>

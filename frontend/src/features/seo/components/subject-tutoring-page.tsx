@@ -37,6 +37,7 @@ export function SubjectTutoringPage({ landing }: { landing: SeoTutorLanding }) {
       <JsonLd data={faqPageJsonLd(landing.faq)} />
 
       <PageHero
+        illustration={landing.subject}
         breadcrumbs={crumbs}
         eyebrow={landing.eyebrow}
         title={landing.h1}

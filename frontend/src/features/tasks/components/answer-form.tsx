@@ -24,7 +24,13 @@ type AnswerFormProps = {
 
 type Status = "idle" | "correct" | "wrong";
 
-export function AnswerForm({ taskId, expected, kind, answerNote, solution }: AnswerFormProps) {
+export function AnswerForm({
+  taskId,
+  expected,
+  kind,
+  answerNote,
+  solution,
+}: AnswerFormProps) {
   const inputId = useId();
   const statusId = useId();
   const [value, setValue] = useState("");
@@ -99,7 +105,7 @@ export function AnswerForm({ taskId, expected, kind, answerNote, solution }: Ans
           : "Пока неверно. Проверьте вычисления и попробуйте ещё раз.";
 
   return (
-    <div className="border-line bg-surface rounded-xl border p-6 md:p-8">
+    <div className="task-answer border-line bg-surface rounded-xl border p-6 md:p-8">
       <form onSubmit={handleSubmit} noValidate>
         <Label htmlFor={inputId}>Ваш ответ</Label>
         <div className="mt-2 flex flex-col gap-3 sm:flex-row">
