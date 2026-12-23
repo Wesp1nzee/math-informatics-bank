@@ -117,12 +117,12 @@ test.describe("no-JS and reduced motion", () => {
   test("home and tutoring content is server rendered", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Попробуйте сами" })).toBeVisible();
-    await expect(page.locator('[role="tabpanel"]')).toHaveCount(2);
-    await expect(page.locator("[data-static-code]")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Попробуй сам" })).toBeVisible();
+    await expect(page.locator("#subjects a")).toHaveCount(2);
+    await expect(page.locator(".poster")).toBeVisible();
 
     await page.goto("/podgotovka");
-    await expect(page.locator("[data-lead-form]").first()).toBeVisible();
+    await expect(page.getByRole("form", { name: "Заявка на занятия" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Как проходит пробное" })).toBeVisible();
   });
 });

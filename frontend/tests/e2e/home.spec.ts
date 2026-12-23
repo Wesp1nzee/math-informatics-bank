@@ -1,12 +1,10 @@
 import { expect, test } from "@playwright/test";
 
 const SECTION_HEADINGS = [
-  "Попробуйте сами",
-  "Как проходят занятия",
-  "Банк задач",
-  "Разборы",
+  "Математика",
+  "Информатика",
+  "Попробуй сам",
   "Вопросы и ответы",
-  "Начнём с вашей ошибки",
 ];
 
 test.describe("home page", () => {
@@ -14,7 +12,7 @@ test.describe("home page", () => {
     await page.goto("/");
 
     await expect(
-      page.getByRole("heading", { level: 1, name: /Математика/ }),
+      page.getByRole("heading", { level: 1, name: /Понять,/ }),
     ).toBeVisible();
 
     for (const heading of SECTION_HEADINGS) {
@@ -59,9 +57,10 @@ test.describe("home page", () => {
     await page.getByRole("button", { name: "Попробовать снова" }).click();
     await options.getByRole("button", { name: "3", exact: true }).click();
     await expect(page.getByText("Верно.")).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: /Разобрать подробнее/ }),
-    ).toHaveAttribute("href", "/zadachi");
+    await expect(page.getByRole("link", { name: /Ещё задачи/ })).toHaveAttribute(
+      "href",
+      "/zadachi",
+    );
   });
 
   test("every revealed section becomes visible after scrolling", async ({ page }) => {
@@ -84,7 +83,7 @@ test.describe("home page", () => {
 
   test("reveal still works after client-side navigation", async ({ page }) => {
     await page.goto("/articles");
-    await page.getByRole("link", { name: "Главная" }).first().click();
+    await page.getByRole("link", { name: "mimir — на главную" }).first().click();
     await expect(page).toHaveURL(/\/$/);
     await page.waitForLoadState("networkidle");
     await page.addStyleTag({ content: "html{scroll-behavior:auto !important}" });
@@ -102,16 +101,16 @@ test.describe("home page", () => {
       .toBe(true);
   });
 
-  test("code walkthrough auto-plays when scrolled into view", async ({ page }) => {
+  test("subject cards lead to the two hubs", async ({ page }) => {
     await page.goto("/");
-
-    await page.getByRole("tab", { name: "Информатика" }).click();
-    await page
-      .locator('[role="tabpanel"][data-active="true"]')
-      .scrollIntoViewIfNeeded();
-
-    await expect
-      .poll(() => page.locator(".js-only .code .ln").first().textContent())
-      .toContain("def r(n):");
+    const subjects = page.getByRole("region", { name: "Предметы" });
+    await expect(subjects.getByRole("link", { name: /Математика/ })).toHaveAttribute(
+      "href",
+      "/matematika",
+    );
+    await expect(subjects.getByRole("link", { name: /Информатика/ })).toHaveAttribute(
+      "href",
+      "/informatika",
+    );
   });
 });

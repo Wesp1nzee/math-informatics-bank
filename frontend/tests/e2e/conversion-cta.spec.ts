@@ -19,9 +19,7 @@ test.describe("conversion CTAs", () => {
 
     await page.getByRole("button", { name: /Показать решение/ }).click();
 
-    await expect(
-      page.getByText("Решение видно. А причина ошибки — нет"),
-    ).toBeVisible();
+    await expect(page.getByText("Решение видно. А причина ошибки — нет")).toBeVisible();
   });
 
   test("CTA click leads to the request form", async ({ page }) => {
@@ -50,20 +48,15 @@ test.describe("conversion CTAs", () => {
     const options = page.getByRole("group", { name: "Варианты ответа" });
     await options.getByRole("button", { name: "3", exact: true }).click();
 
-    await expect(
-      page.getByText("На экзамене важна не только правильность"),
-    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ещё задачи" })).toBeVisible();
   });
 
-  test("header offers a trial lesson", async ({ page }) => {
+  test("header offers a trial lesson", async ({ page, isMobile }) => {
     await page.goto("/");
 
-    await expect(
-      page
-        .getByRole("banner")
-        .locator('a[href="/podgotovka#request"]:visible')
-        .first(),
-    ).toBeVisible();
+    if (isMobile) await page.getByRole("button", { name: "Открыть меню" }).click();
+    const nav = page.getByRole(isMobile ? "dialog" : "banner");
+    await expect(nav.locator('a[href="/podgotovka#request"]:visible')).toBeVisible();
   });
 
   test("no service placeholders are shown in production", async ({ page }) => {

@@ -43,6 +43,6 @@ test.describe("trust and offer", () => {
     await expect(
       page.getByRole("link", { name: /Записаться на пробное/ }).first(),
     ).toHaveAttribute("href", "/podgotovka#request");
-    await expect(page.getByRole("link", { name: "Попробовать задачу" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Решать задачи" })).toBeVisible();
   });
 });

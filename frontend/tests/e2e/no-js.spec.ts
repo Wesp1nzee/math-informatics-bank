@@ -9,11 +9,9 @@ test.describe("no-JavaScript fallback", () => {
     await page.goto("/");
 
     await expect(
-      page.getByRole("heading", { level: 1, name: /Математика/ }),
+      page.getByRole("heading", { level: 1, name: /Понять,/ }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: /Попробуйте сами/ }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Попробуй сам/ })).toBeVisible();
 
     const state = await page.evaluate(() => {
       const reveal = document.querySelector(".reveal");
@@ -44,12 +42,9 @@ test.describe("no-JavaScript fallback", () => {
     expect(display).toBe("block");
   });
 
-  test("the Python listing is available", async ({ page }) => {
+  test("the static figure and solution are available", async ({ page }) => {
     await page.goto("/");
-
-    const listing = page.locator("[data-static-code]");
-    await expect(listing).toBeVisible();
-    await expect(listing).toContainText("while r(n)");
-    await expect(listing).toContainText("print(r(n))");
+    await expect(page.locator(".poster")).toBeVisible();
+    await expect(page.getByText("При x = 2 получаем 2² − 1 = 3.")).toBeVisible();
   });
 });

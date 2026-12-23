@@ -1,0 +1,152 @@
+:root {
+  --font-onest: "Onest Variable";
+  --font-geist: "Geist Variable";
+  --font-source-serif: "Source Serif 4 Variable";
+  --font-jetbrains: "JetBrains Mono";
+  --paper: #fafafc;
+  --carbon: #13141b;
+  --iris: #5345fa;
+  --silk: #e5e5eb;
+  --muted: #565765;
+}
+:root[data-theme="dark"] {
+  --paper: #11121a;
+  --carbon: #f8f8ff;
+  --iris: #a99bff;
+  --silk: #32333e;
+  --muted: #c0c0d0;
+}
+.mimir-width {
+  width: min(88%, 1320px);
+  margin-inline: auto;
+}
+.mimir-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font:
+    800 34px/1 var(--font-onest),
+    sans-serif;
+  letter-spacing: -0.068em;
+  color: var(--carbon);
+}
+.mimir-logo svg {
+  color: var(--iris);
+}
+.mimir-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  color: var(--carbon);
+  background: color-mix(in srgb, var(--paper) 93%, transparent);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--silk);
+  font:
+    500 15px/1.3 var(--font-onest),
+    sans-serif;
+}
+.mimir-header nav,
+.mimir-links,
+.mimir-links summary,
+.mimir-actions,
+.mimir-actions > a {
+  display: flex;
+  align-items: center;
+}
+.mimir-header nav {
+  height: 80px;
+  justify-content: space-between;
+}
+.mimir-links {
+  gap: clamp(20px, 2.4vw, 42px);
+}
+.mimir-links details {
+  position: relative;
+}
+.mimir-links summary {
+  gap: 5px;
+  cursor: pointer;
+  list-style: none;
+  padding-block: 12px;
+}
+.mimir-links summary::-webkit-details-marker {
+  display: none;
+}
+.mimir-links details[open] svg {
+  transform: rotate(180deg);
+}
+.mimir-links details div {
+  position: absolute;
+  top: 100%;
+  border-radius: 16px;
+  padding: 8px;
+  background: var(--paper);
+  border: 1px solid var(--silk);
+  box-shadow: 0 12px 30px #120f3314;
+}
+.mimir-links details a {
+  display: block;
+  padding: 12px 20px;
+}
+.mimir-links a:hover,
+.mimir-links summary:hover,
+.mimir-actions > button:hover {
+  color: var(--iris);
+}
+.mimir-actions {
+  gap: 20px;
+}
+.mimir-actions > button {
+  cursor: pointer;
+  padding: 9px;
+}
+.mimir-actions > a {
+  gap: 12px;
+  border-radius: 99px;
+  background: var(--carbon);
+  color: var(--paper);
+  padding: 13px 20px;
+  transition: background 0.2s;
+}
+.mimir-actions > a:hover {
+  background: #5345fa;
+  color: white;
+}
+.mimir-mobile,
+[data-theme="dark"] .mimir-actions .lucide-moon,
+html:not([data-theme="dark"]) .mimir-actions .lucide-sun {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .mimir-links {
+    display: none;
+  }
+  .mimir-mobile {
+    display: block;
+  }
+  .mimir-header nav {
+    height: 68px;
+  }
+  .mimir-actions {
+    gap: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .mimir-width {
+    width: 90%;
+  }
+  .mimir-logo {
+    font-size: 28px;
+    gap: 6px;
+  }
+  .mimir-logo svg {
+    width: 34px;
+  }
+  .mimir-actions > a {
+    display: none;
+  }
+  .mimir-mobile button {
+    border: 0;
+    background: transparent;
+  }
+}

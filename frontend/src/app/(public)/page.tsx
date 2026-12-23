@@ -5,16 +5,16 @@ import { siteConfig } from "@/lib/constants/site";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
-  title: "ОСНОВА — математика и информатика, 7–11 классы",
+  title: "mimir — Математика и информатика, 9–11 классы",
   description:
-    "Индивидуальные занятия по математике и информатике для 7–11 классов. Подготовка к ОГЭ и ЕГЭ.",
+    "Задачи, разборы и индивидуальные занятия по математике и информатике для 9–11 классов. Подготовка к ОГЭ и ЕГЭ.",
   path: "/",
 });
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
-  name: "Индивидуальные занятия по математике и информатике",
+  name: "Задачи, разборы и индивидуальные занятия по математике и информатике",
   description: siteConfig.description,
   areaServed: "RU",
   provider: {
@@ -31,9 +31,7 @@ export default function HomePage() {
     tutor.name && tutor.about
       ? {
           name: tutor.name,
-          role: "Преподаватель",
           approach: tutor.about,
-          photo: tutor.photo || undefined,
         }
       : undefined;
 

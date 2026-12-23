@@ -45,7 +45,7 @@ export function TutoringPage() {
         <section className="hero hero--tutoring" ref={heroRef}>
           <div className="wrap heroin">
             <div className="copy">
-              <p className="eyebrow mono fa">ОСНОВА · Репетиторство</p>
+              <p className="eyebrow mono fa">mimir · Репетиторство</p>
               <h1>
                 <span className="ln">
                   <span>Занятия</span>
