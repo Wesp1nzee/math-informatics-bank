@@ -4,6 +4,7 @@ import { ExerciseForm } from "@/features/articles/components/renderer/blocks/exe
 import { safeHref } from "@/features/articles/runtime";
 import { Math } from "@/components/ui/math";
 import type { ArticleBlockV2, MatchingOption } from "@/features/articles/types";
+import { resolveMediaUrl } from "@/lib/storage/media-url";
 
 type Block = Extract<ArticleBlockV2, { type: "matching" }>;
 
@@ -37,15 +38,16 @@ function OptionSide({ options }: { options: readonly MatchingOption[] }) {
         <div className="mt-3 grid w-full min-w-0 grid-cols-3 gap-2 sm:gap-3">
           {options.map((option) => {
             const src = safeHref(option.image ?? "");
+            const resolvedSrc = src ? resolveMediaUrl(src) : undefined;
             return (
               <figure
                 key={option.label}
                 className="border-line-strong bg-surface-subtle m-0 flex min-w-0 flex-col items-center gap-2 rounded-lg border p-2"
               >
                 <div className="relative h-36 w-full overflow-hidden rounded-md bg-white">
-                  {src ? (
+                  {resolvedSrc ? (
                     <Image
-                      src={src}
+                      src={resolvedSrc}
                       alt={option.image_alt || `Вариант ${option.label}`}
                       fill
                       sizes="(max-width: 640px) 30vw, 160px"

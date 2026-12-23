@@ -87,6 +87,7 @@ describe("check-production-env", () => {
       NEXT_PUBLIC_TUTOR_NAME: "Tutor",
       NEXT_PUBLIC_TUTOR_ABOUT: "About the tutor",
       NEXT_PUBLIC_TUTOR_TELEGRAM: "@test",
+      NEXT_PUBLIC_STORAGE_URL: "https://cdn.example.com",
     });
     expect(result.status).toBe(0);
     expect(result.output).toContain("Production environment check passed");
@@ -139,6 +140,7 @@ describe("check-production-env", () => {
         NEXT_PUBLIC_TUTOR_NAME: "Tutor",
         NEXT_PUBLIC_TUTOR_ABOUT: "About the tutor",
         NEXT_PUBLIC_TUTOR_TELEGRAM: "@test",
+        NEXT_PUBLIC_STORAGE_URL: "https://cdn.example.com",
       },
       [],
       dir,
@@ -147,9 +149,39 @@ describe("check-production-env", () => {
   });
 
   it("allows http://localhost in --local mode", () => {
-    const result = run({ NEXT_PUBLIC_SITE_URL: "http://localhost:3000" }, ["--local"]);
+    const result = run(
+      {
+        NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+        NEXT_PUBLIC_STORAGE_URL: "http://localhost:9000/site-bank-media",
+      },
+      ["--local"],
+    );
     expect(result.status).toBe(0);
     expect(result.output).toContain("Local environment check passed");
+  });
+
+  it("requires a public storage URL in production", () => {
+    const result = run({
+      NEXT_PUBLIC_SITE_URL: "https://example.com",
+      NEXT_PUBLIC_TUTOR_NAME: "Tutor",
+      NEXT_PUBLIC_TUTOR_ABOUT: "About the tutor",
+      NEXT_PUBLIC_TUTOR_TELEGRAM: "@test",
+    });
+    expect(result.status).toBe(1);
+    expect(result.output).toContain("NEXT_PUBLIC_STORAGE_URL is not set");
+  });
+
+  it("rejects a local or non-HTTPS storage URL in production", () => {
+    const local = run({
+      NEXT_PUBLIC_SITE_URL: "https://example.com",
+      NEXT_PUBLIC_TUTOR_NAME: "Tutor",
+      NEXT_PUBLIC_TUTOR_ABOUT: "About the tutor",
+      NEXT_PUBLIC_TUTOR_TELEGRAM: "@test",
+      NEXT_PUBLIC_STORAGE_URL: "http://localhost:9000/site-bank-media",
+    });
+    expect(local.status).toBe(1);
+    expect(local.output).toContain("local host");
+    expect(local.output).toContain("https in production");
   });
 
   it("never prints secret values", () => {
@@ -159,6 +191,7 @@ describe("check-production-env", () => {
       NEXT_PUBLIC_TUTOR_NAME: "Tutor",
       NEXT_PUBLIC_TUTOR_ABOUT: "About the tutor",
       NEXT_PUBLIC_TUTOR_TELEGRAM: "@test",
+      NEXT_PUBLIC_STORAGE_URL: "https://cdn.example.com",
       TELEGRAM_BOT_TOKEN: secret,
     });
     expect(result.status).toBe(0);

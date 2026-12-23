@@ -81,6 +81,7 @@ pnpm exec playwright install chromium
 | `NEXT_PUBLIC_TUTOR_EMAIL`    | E-mail для заявок.                                                                          |
 | `API_BASE_URL`               | Базовый URL FastAPI для серверных запросов.                                                 |
 | `NEXT_PUBLIC_API_BASE_URL`   | Базовый URL API для браузера.                                                               |
+| `NEXT_PUBLIC_STORAGE_URL`    | Публичный базовый URL S3/CDN. Локально — `http://localhost:9000/site-bank-media`.         |
 
 > В исходном прототипе были заглушки `Имя Фамилия` и `@username (добавить)`.
 > Они удалены: пока переменные пусты, интерфейс скрывает соответствующие блоки
@@ -93,6 +94,10 @@ pnpm exec playwright install chromium
 `GET /api/v1/articles`). В `next dev` адрес бэкенда по умолчанию —
 `http://localhost:8000`, поэтому достаточно запустить API и `pnpm dev`.
 Для production-сборки задайте `API_BASE_URL` и `NEXT_PUBLIC_API_BASE_URL`.
+Изображения с canonical-путями `/media/...` грузятся из S3/CDN; переменная
+`NEXT_PUBLIC_STORAGE_URL` обязательна и встраивается на этапе `pnpm build`,
+поэтому её нужно передавать build-аргументом Docker. Локально используется
+MinIO из отдельного стека `compose.s3.yaml`.
 
 Локальные наборы в `src/features/*/fixtures/` больше не являются источником
 контента для страниц: они остаются только аварийным fallback для сборки без

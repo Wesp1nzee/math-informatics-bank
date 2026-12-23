@@ -51,6 +51,7 @@ jobs:
           NEXT_PUBLIC_TUTOR_NAME: CI Tutor
           NEXT_PUBLIC_TUTOR_ABOUT: CI tutor description
           NEXT_PUBLIC_TUTOR_EMAIL: ci@example.com
+          NEXT_PUBLIC_STORAGE_URL: https://cdn.example.com
       - name: Build
         run: pnpm build
         env:
@@ -60,6 +61,7 @@ jobs:
           NEXT_PUBLIC_TUTOR_NAME: CI Tutor
           NEXT_PUBLIC_TUTOR_ABOUT: CI tutor description
           NEXT_PUBLIC_TUTOR_EMAIL: ci@example.com
+          NEXT_PUBLIC_STORAGE_URL: https://cdn.example.com
 
   backend-postgres:
     runs-on: ubuntu-latest

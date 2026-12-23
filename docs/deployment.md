@@ -153,6 +153,9 @@ See `deploy/README.md` for cron setup.
       characters, `DATABASE_URL` does not use `postgres:postgres`.
 - [ ] `NEXT_PUBLIC_TUTOR_NAME`, `NEXT_PUBLIC_TUTOR_ABOUT` and at least one
       contact channel are set; the tutor block renders correctly.
+- [ ] `STORAGE_BACKEND=s3`, `S3_PUBLIC_URL` and `NEXT_PUBLIC_STORAGE_URL` are
+      set; `uv run python -m scripts.check_media_refs` reports no missing files
+      (or only an explicitly tracked list).
 - [ ] `./deploy/backup.sh` succeeds and the archive is non-empty.
 - [ ] Admin can log in; public `/api/v1/auth/register` returns 404.
 - [ ] `/api/health` is OK, an unknown Host header is rejected, `/docs` is 404.
@@ -201,7 +204,59 @@ Then, after DNS points to the VPS and the stack is healthy:
 5. Do not promise top positions from technical SEO alone. Ranking also depends
    on content quality, competition, backlinks and time.
 
-## 10. Logs
+## 10. Object storage (S3/CDN)
+
+Editorial images are stored as canonical `/media/...` paths. The frontend
+prefixes them with `NEXT_PUBLIC_STORAGE_URL`; no database rewrite is required.
+Locally S3 runs as a separate stack:
+`docker compose -f compose.s3.yaml up -d`.
+
+1. Create a bucket (for example `site-bank-media`) and grant public read only
+   for the `media/*` prefix. Do not enable public listing and do not store
+   database dumps in this bucket. See
+   [`deploy/s3/media-bucket-policy.json`](../deploy/s3/media-bucket-policy.json).
+2. Set in `deploy/.env.production`:
+
+   ```env
+   STORAGE_BACKEND=s3
+   S3_BUCKET=site-bank-media
+   S3_REGION=<provider-region>
+   S3_ENDPOINT_URL=<provider-endpoint-or-empty-for-aws>
+   S3_ACCESS_KEY_ID=<key>
+   S3_SECRET_ACCESS_KEY=<secret>
+   S3_FORCE_PATH_STYLE=false
+   S3_PUBLIC_URL=https://cdn.example.com
+   NEXT_PUBLIC_STORAGE_URL=https://cdn.example.com
+   ```
+
+3. Upload media from the repository checkout before rebuilding the frontend:
+
+   ```bash
+   cd backend
+   STORAGE_BACKEND=s3 uv run python -m scripts.sync_s3 --check
+   STORAGE_BACKEND=s3 uv run python -m scripts.sync_s3 \
+     --source ../frontend/public/media --prefix media
+   ```
+
+4. Rebuild `web` (the public URL is baked at build time) and verify:
+
+   ```bash
+   curl -fsSI https://cdn.example.com/media/tangent-derivative.svg
+   ```
+
+   The response must be `200` with an image `Content-Type`. Every `/media/...`
+   reference from `backend/content/seo` must resolve; run
+   `uv run python -m scripts.check_media_refs` before release.
+
+5. Keep `frontend/public/media` in the image for one release as a rollback
+   fallback. Rolling back means rebuilding with `NEXT_PUBLIC_STORAGE_URL` empty
+   (or restoring the previous image tag).
+
+`next.config.ts` derives `images.remotePatterns` and the CSP `img-src` entry
+from `NEXT_PUBLIC_STORAGE_URL`. A CDN or public bucket is required; presigned
+URLs with query strings are intentionally not used for public media.
+
+## 11. Logs
 
 Caddy writes an access log for every request with the real client IP, timestamp,
 method, path, status and duration:

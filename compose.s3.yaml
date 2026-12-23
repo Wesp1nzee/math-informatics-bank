@@ -1,0 +1,48 @@
+name: site-bank-s3
+
+# Standalone S3 stack. It is intentionally separate from backend/compose.yaml:
+#   docker compose -f compose.s3.yaml up -d
+# The API container reaches it through host.docker.internal:9000; code running
+# on the host uses http://localhost:9000.
+services:
+  minio:
+    image: elestio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-minioadmin}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  minio-init:
+    build: ./backend
+    image: site-bank-backend:local
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      STORAGE_BACKEND: s3
+      S3_ENDPOINT_URL: http://minio:9000
+      S3_BUCKET: ${S3_BUCKET:-site-bank-media}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-minioadmin}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-minioadmin}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_FORCE_PATH_STYLE: "true"
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://localhost:9000/site-bank-media}
+    command: ["python", "-m", "scripts.bootstrap_s3", "--source", "/media-src"]
+    volumes:
+      - ./frontend/public/media:/media-src:ro
+    restart: "no"
+
+volumes:
+  minio_data:

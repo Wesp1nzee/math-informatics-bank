@@ -1,6 +1,7 @@
 import { Math } from "@/components/ui/math";
 import { RichText } from "@/components/ui/rich-text";
 import type { StatementBlock } from "@/features/tasks/types";
+import { resolveMediaUrl } from "@/lib/storage/media-url";
 
 function StatementBlockView({ block }: { block: StatementBlock }) {
   switch (block.type) {
@@ -103,7 +104,7 @@ function StatementBlockView({ block }: { block: StatementBlock }) {
         <figure className="m-0 flex w-full max-w-full min-w-0 flex-col gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={block.src}
+            src={resolveMediaUrl(block.src)}
             alt={block.alt ?? ""}
             width={block.width}
             height={block.height}

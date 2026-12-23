@@ -48,12 +48,15 @@ For production deployment (Caddy, TLS, Next.js, backup, CI) see
 for development.
 
 ```bash
-cp .env.example .env
-docker compose up --build
+# from the repository root
+cp backend/.env.example backend/.env
+docker compose -f compose.s3.yaml up -d
+docker compose -f backend/compose.yaml up --build
 ```
 
 The API container applies migrations on start
-(`alembic upgrade head && uvicorn app.main:app`).
+(`alembic upgrade head && uvicorn app.main:app`). S3 is a separate stack and is
+started first; the API reaches it through `host.docker.internal:9000`.
 
 If `docker compose` hangs or reports that the daemon is unavailable, Docker
 itself is not running — use the SQLite option above or restart Docker Desktop /
@@ -107,6 +110,10 @@ to at login.
 | `uv run alembic revision --autogenerate -m "..."` | New migration from models |
 | `uv run python -m scripts.seed` | Seed editorial content (idempotent) |
 | `uv run python -m scripts.seed --reset` | Delete all tasks/articles, then seed |
+| `uv run python -m scripts.check_media_refs` | Audit `/media/...` references against local files |
+| `uv run python -m scripts.sync_s3` | Upload media to S3/MinIO (`STORAGE_BACKEND=s3`) |
+| `uv run python -m scripts.sync_s3 --check` | Validate media references without uploading |
+| `uv run python -m scripts.bootstrap_s3` | Create bucket, enable public media reads, upload media |
 | `uv run pytest` | Test suite (SQLite; set `TEST_DATABASE_URL` to run against PostgreSQL) |
 | `uv run ruff check .` | Lint |
 | `uv run ruff format .` | Format |
@@ -146,12 +153,54 @@ The browser must send cookies: the frontend `clientRequest` sets
 > `COOKIE_SAMESITE=none`, `COOKIE_SECURE=true` **and** a CSRF token; same-site
 > origins (e.g. `example.com` + `api.example.com`) are covered by `lax`.
 
+## Object storage
+
+Editorial content stores canonical `/media/...` paths. The frontend prefixes
+them with `NEXT_PUBLIC_STORAGE_URL`; the database is not rewritten when the
+bucket or CDN changes.
+
+MinIO runs as a separate Docker stack, independent from PostgreSQL and the API.
+Start it from the repository root:
+
+```bash
+docker compose -f compose.s3.yaml up -d
+docker compose -f backend/compose.yaml up -d
+```
+
+On first start `minio-init` creates the bucket, enables public read and copies
+`frontend/public/media` into it. The API container reaches it through
+`host.docker.internal:9000`; processes on the host use `localhost:9000`.
+
+The API requires S3 (`STORAGE_BACKEND=s3`); the local fallback exists only for
+isolated unit tests. To re-upload media after editing it:
+
+```bash
+docker compose -f compose.s3.yaml up -d --force-recreate minio-init
+# or, from the API container:
+docker compose -f backend/compose.yaml exec api \
+  python -m scripts.sync_s3 --source /media-src
+```
+
+Production settings:
+
+```env
+STORAGE_BACKEND=s3
+S3_BUCKET=site-bank-media
+S3_REGION=us-east-1
+S3_FORCE_PATH_STYLE=false
+S3_PUBLIC_URL=https://cdn.example.com
+```
+
+For MinIO path-style URLs use `S3_ACCESS_KEY_ID`/`S3_SECRET_ACCESS_KEY` from
+the root `.env`, `S3_FORCE_PATH_STYLE=true` and
+`S3_PUBLIC_URL=http://localhost:9000/site-bank-media`.
+
 ## Layout
 
 ```
 app/
 ├── api/            # root + v1 routers
-├── core/           # settings, logging, security, exception handlers
+├── core/           # settings, logging, security, storage, exception handlers
 ├── db/             # declarative base, portable types, async session
 ├── common/         # pagination + shared schemas
 └── domains/        # subjects, topics, tasks, solutions, articles,

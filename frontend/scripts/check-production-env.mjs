@@ -125,6 +125,38 @@ function validateApiOrigin(key, { publicOrigin }) {
 validateApiOrigin("NEXT_PUBLIC_API_BASE_URL", { publicOrigin: true });
 validateApiOrigin("API_BASE_URL", { publicOrigin: false });
 
+function validateStorageBase(key) {
+  const value = (env[key] ?? "").trim();
+  if (!value) {
+    errors.push(
+      `${key} is not set — point it at the public S3/CDN base URL (for example https://cdn.example.com).`,
+    );
+    return;
+  }
+
+  const url = parseUrl(value);
+  if (!url) {
+    errors.push(`${key} is not a valid absolute URL — expected https://<origin>[/prefix].`);
+    return;
+  }
+  if (url.username || url.password) {
+    errors.push(`${key} must not contain credentials.`);
+  }
+  if (url.search || url.hash) {
+    errors.push(`${key} must not contain query or fragment.`);
+  }
+  if (LOCAL_MODE) return;
+
+  if (url.protocol !== "https:") {
+    errors.push(`${key} must use https in production.`);
+  }
+  if (LOCAL_HOSTS.has(url.hostname.toLowerCase())) {
+    errors.push(`${key} points to a local host (${url.hostname}).`);
+  }
+}
+
+validateStorageBase("NEXT_PUBLIC_STORAGE_URL");
+
 if (!LOCAL_MODE) {
   for (const key of REQUIRED_IDENTITY) {
     if (!(env[key] ?? "").trim()) {

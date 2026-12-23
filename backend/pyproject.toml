@@ -14,6 +14,7 @@ dependencies = [
     "alembic>=1.14",
     "email-validator>=2.2",
     "httpx>=0.28",
+    "boto3>=1.43",
 ]
 
 [dependency-groups]
@@ -23,6 +24,7 @@ dev = [
     "httpx>=0.28",
     "aiosqlite>=0.20",
     "ruff>=0.8",
+    "moto[s3]>=5.2",
 ]
 
 [tool.pytest.ini_options]
@@ -45,6 +47,10 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/seed_content.py" = ["E501"]
+
+[tool.ruff.format]
+# Large hand-authored editorial file; keep its diff stable during content edits.
+exclude = ["scripts/seed_content.py"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
