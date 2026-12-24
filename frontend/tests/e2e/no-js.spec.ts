@@ -11,23 +11,12 @@ test.describe("no-JavaScript fallback", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: /Понять,/ }),
     ).toBeVisible();
-    await expect(page.getByRole("heading", { name: /Попробуй сам/ })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Сложное становится простым/ }),
+    ).toBeVisible();
 
-    const state = await page.evaluate(() => {
-      const reveal = document.querySelector(".reveal");
-      const quizOptions = document.querySelector(
-        '[role="group"][aria-label="Варианты ответа"]',
-      );
-      return {
-        hasJsClass: document.documentElement.classList.contains("js"),
-        revealOpacity: reveal ? getComputedStyle(reveal).opacity : null,
-        quizOptionsDisplay: quizOptions ? getComputedStyle(quizOptions).display : null,
-      };
-    });
-
-    expect(state.hasJsClass).toBe(false);
-    expect(state.revealOpacity).toBe("1");
-    expect(state.quizOptionsDisplay).toBe("none");
+    await expect(page.locator(".insight")).toHaveCSS("opacity", "1");
+    await expect(page.locator(".cube button")).toBeHidden();
   });
 
   test("the solution is readable", async ({ page }) => {
@@ -42,9 +31,12 @@ test.describe("no-JavaScript fallback", () => {
     expect(display).toBe("block");
   });
 
-  test("the static figure and solution are available", async ({ page }) => {
+  test("the static sculpture and cube net are available", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator(".helix img")).toBeVisible();
-    await expect(page.getByText("При x = 2 получаем 2² − 1 = 3.")).toBeVisible();
+    await expect(page.locator(".cube video")).toHaveAttribute(
+      "poster",
+      "/mimir/cube-net.webp",
+    );
   });
 });

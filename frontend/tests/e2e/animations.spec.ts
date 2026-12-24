@@ -1,44 +1,32 @@
 import { expect, test } from "@playwright/test";
 
-test("changing x moves the point and resets the answer", async ({ page }) => {
+test("the cube plays only in view and can be paused", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "3", exact: true }).click();
-  await expect(page.getByText("Верно.", { exact: true })).toBeVisible();
-  const slider = page.getByRole("slider", { name: "Значение x" });
-  await slider.press("ArrowRight");
-  await expect(slider).toHaveValue("3");
-  await expect(page.locator(".plot .target-point")).toHaveAttribute(
-    "transform",
-    "translate(362 38)",
-  );
-  await expect(page.getByText("Верно.", { exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "8", exact: true }).click();
-  await expect(page.getByText("Верно.", { exact: true })).toBeVisible();
+  const video = page.locator(".cube video");
+  await expect(video).toHaveJSProperty("readyState", 0);
+  await video.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Приостановить анимацию" }).click();
+  await expect(video).toHaveJSProperty("paused", true);
+  await page.getByRole("button", { name: "Запустить анимацию" }).click();
+  await expect(video).toHaveJSProperty("paused", false);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(video).toHaveJSProperty("paused", true);
 });
 
-test("the plot starts in view and manual input stops the animation", async ({
-  page,
-}) => {
+test("the cube net stays visible if the video fails", async ({ page }) => {
+  await page.route("**/cube-*.mp4", (route) => route.abort());
   await page.goto("/");
-  await page.locator(".plot").scrollIntoViewIfNeeded();
-  const marker = page.locator(".plot .marker");
-  const first = await marker.getAttribute("transform");
-  await expect.poll(() => marker.getAttribute("transform")).not.toBe(first);
-  await page.getByRole("button", { name: "Пауза" }).click();
-  await expect(marker).toHaveCount(0);
-  await page.getByRole("button", { name: "Запустить" }).click();
-  await expect(marker).toBeVisible();
-  await page.getByRole("slider").press("ArrowLeft");
-  await expect(marker).toHaveCount(0);
-  await expect(page.locator(".target-point")).toHaveAttribute(
-    "transform",
-    "translate(254 206)",
-  );
+  const video = page.locator(".cube video");
+  await video.scrollIntoViewIfNeeded();
+  await expect(video).not.toHaveAttribute("src");
+  await expect(video).toHaveAttribute("poster", "/mimir/cube-net.webp");
+  await expect(page.locator(".cube button")).toHaveCount(0);
 });
 
-test("reduced motion keeps the single sculpture still and the graph usable", async ({
-  page,
-}) => {
+test("reduced motion keeps both illustrations still", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const figure = page.locator(".intro img");
@@ -46,15 +34,21 @@ test("reduced motion keeps the single sculpture still and the graph usable", asy
   await expect(figure).toHaveAttribute("src", "/mimir/wave.webp");
   await figure.hover();
   await expect(figure).toHaveCSS("transform", "none");
-  await page.getByRole("slider").press("ArrowLeft");
-  await expect(page.getByRole("slider")).toHaveValue("1");
-  await expect(page.locator(".plot .marker")).toHaveCount(0);
+  const video = page.locator(".cube video");
+  await video.scrollIntoViewIfNeeded();
+  await expect(video).not.toHaveAttribute("src");
+  await expect(video).toHaveAttribute("poster", "/mimir/cube-net.webp");
+  await expect(page.locator(".cube button")).toHaveCount(0);
 });
 
 test("dark theme persists across reloads", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Сменить тему" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator(".cube video")).toHaveAttribute(
+    "src",
+    "/mimir/cube-dark.mp4",
+  );
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });

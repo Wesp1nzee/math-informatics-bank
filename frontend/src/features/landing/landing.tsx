@@ -4,7 +4,7 @@ import { REQUEST_PATH } from "@/features/tutor-leads/content";
 import { subjectNav } from "@/lib/constants/navigation";
 import Image from "next/image";
 import { Faq } from "./faq";
-import { Lab } from "./lab";
+import { Cube } from "./cube";
 import "./mimir.css";
 
 type TeacherProfile = { name: string; approach: string };
@@ -75,7 +75,21 @@ export function LandingPage({ teacher }: { teacher?: TeacherProfile }) {
             </Link>
           ))}
         </section>
-        <Lab />
+        <section className="insight reveal" aria-labelledby="insight-title">
+          <div>
+            <h2 id="insight-title">
+              Сложное становится <em>простым.</em>
+            </h2>
+            <p>
+              У игрального кубика на противоположных гранях в сумме семь точек.
+              Проследи, как при сборке единица оказывается напротив шестёрки.
+            </p>
+            <Link href="/articles">
+              Смотреть разборы <ArrowRight size={20} />
+            </Link>
+          </div>
+          <Cube />
+        </section>
         <section className="tutor-section reveal" id="apply">
           <div>
             <p className="eyeline">Индивидуальные занятия</p>

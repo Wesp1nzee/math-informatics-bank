@@ -26,8 +26,7 @@ body:has(.mimir) {
 .intro-text > * {
   pointer-events: auto;
 }
-.eyeline,
-.plot label {
+.eyeline {
   font:
     500 13px/1.3 var(--font-jetbrains),
     monospace;
@@ -89,7 +88,7 @@ body:has(.mimir) {
 .choices,
 .action,
 .tutor-section a,
-.result a {
+.insight a {
   display: flex;
   align-items: center;
 }
@@ -249,7 +248,7 @@ body:has(.mimir) {
 .subject:hover .form {
   transform: translateY(-6px) rotate(10deg) scale(1.05);
 }
-.lab,
+.insight,
 .faq,
 .tutor-section {
   display: grid;
@@ -258,112 +257,80 @@ body:has(.mimir) {
   padding: clamp(72px, 8vw, 130px) 3%;
   align-items: center;
 }
-.lab .eyeline {
-  color: var(--iris);
-}
-.lab h2,
 .tutor-section h2 {
   margin: 18px 0;
 }
-.lab h2 + p,
+.insight h2 + p,
 .tutor-section h2 + p,
 .faq p {
   max-width: 440px;
   color: var(--muted);
 }
-.lab .formula-plain {
-  font: 500 24px/1.5 var(--font-jetbrains);
-  margin: 24px 0;
+.insight {
+  grid-template-columns: 0.95fr 1.05fr;
+  padding-block: clamp(60px, 6vw, 95px);
 }
-.lab [role="group"] {
-  display: flex;
-  gap: 10px;
+.insight h2 {
+  font-size: clamp(48px, 5.2vw, 80px);
+  letter-spacing: -0.055em;
+  line-height: 1;
+  margin-bottom: 24px;
 }
-.lab button {
-  cursor: pointer;
-}
-.lab [role="group"] button {
-  width: 72px;
-  height: 50px;
-  border-radius: 14px;
-  border: 1px solid var(--silk);
-  font-weight: 550;
-  transition: background 0.22s;
-}
-.lab [role="group"] button:is(:hover, [aria-pressed="true"]) {
-  background: var(--carbon);
-  color: var(--paper);
-}
-.result {
-  margin-top: 24px;
-  min-height: 60px;
-  font-size: 16px;
-}
-.result a,
-.result button {
+.insight em {
   color: var(--iris);
+  font-style: normal;
+}
+.insight a {
+  margin-top: 20px;
+  min-height: 44px;
   gap: 10px;
   font-weight: 600;
+  color: var(--iris);
   width: fit-content;
 }
-.result button {
-  display: block;
+.insight a svg {
+  transition: transform 0.2s;
 }
-
-.plot {
-  background: var(--color-surface);
-  border-radius: 28px;
-  padding: clamp(16px, 2vw, 28px);
-  border: 1px solid var(--silk);
-  box-shadow: 0 12px 50px #3116a009;
-  min-width: 0;
+.insight a:hover svg {
+  transform: translateX(5px);
 }
-.plot-top,
-.plot-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+.cube {
+  position: relative;
+  background: var(--paper);
+  width: min(100%, 620px);
+  margin: auto;
 }
-.plot-top {
-  font: 500 16px var(--font-jetbrains);
-  color: var(--iris);
-}
-.plot-top button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: var(--color-accent-soft);
-  color: var(--iris);
-  padding: 9px 14px;
-  border-radius: 99px;
-  font: 550 14px var(--font-onest);
-}
-.plot-graph {
+.cube video {
   display: block;
   width: 100%;
-  margin: 12px auto;
-  font: 500 10px var(--font-jetbrains);
-  color: var(--muted);
+  height: auto;
+  mix-blend-mode: multiply;
 }
-.plot-controls {
-  border-top: 1px solid var(--silk);
-  padding-top: 12px;
+[data-theme="dark"] .cube video {
+  mix-blend-mode: screen;
 }
-.plot input {
-  flex: 1;
-  min-width: 0;
-  accent-color: var(--iris);
+.cube button {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
   cursor: pointer;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+  border-radius: 50%;
+  transition:
+    color 0.2s,
+    background 0.2s;
 }
-.plot label {
-  font-size: 14px;
-  text-transform: none;
-  min-width: 7ch;
+.cube button:hover {
+  color: var(--iris);
+  background: var(--color-accent-soft);
 }
-.plot .target-point {
-  filter: drop-shadow(0 2px 6px #ff692e77);
+.cube button svg {
+  width: 17px;
+  fill: currentColor;
 }
 .tutor-section {
   background: #1b1933;
@@ -486,7 +453,7 @@ body:has(.mimir) footer {
   .subject {
     padding: 24px;
   }
-  .lab,
+  .insight,
   .faq {
     padding-inline: 0;
   }
@@ -524,7 +491,6 @@ body:has(.mimir) footer {
     margin: auto;
   }
   .subject .eyeline,
-  .lab .eyeline,
   .tutor-section .eyeline {
     justify-content: flex-start;
   }
@@ -539,22 +505,37 @@ body:has(.mimir) footer {
     top: 26%;
     width: 40%;
   }
-  .lab,
+  .insight,
   .faq,
   .tutor-section {
     grid-template-columns: 1fr;
     gap: 34px;
   }
-  .lab,
+  .insight,
   .faq {
     padding: 60px 4px;
   }
-  .lab h2 + p,
+  .insight h2 + p,
   .tutor-section h2 + p {
     max-width: 100%;
   }
-  .result {
-    min-height: 48px;
+  .insight {
+    text-align: center;
+  }
+  .insight h2 {
+    font-size: clamp(36px, 8.5vw, 60px);
+    text-wrap: balance;
+    margin-bottom: 18px;
+  }
+  .insight h2 + p {
+    max-width: 470px;
+    margin-inline: auto;
+  }
+  .insight a {
+    margin: 12px auto 0;
+  }
+  .cube {
+    max-width: 460px;
   }
   .tutor-section > div + div {
     justify-self: start;
@@ -615,7 +596,7 @@ body:has(.mimir) footer {
     height: 39px;
     margin-top: 16px;
   }
-  .lab,
+  .insight,
   .faq,
   .tutor-section {
     font-size: 16px;
@@ -638,10 +619,6 @@ body:has(.mimir) footer {
     transition: none !important;
   }
 }
-html:not([data-js]) .lab [role="group"],
-html:not([data-js]) .marker,
-html:not([data-js]) .plot-controls,
-html:not([data-js]) .plot button,
 html:not([data-js]) .mimir-actions > button {
   display: none;
 }

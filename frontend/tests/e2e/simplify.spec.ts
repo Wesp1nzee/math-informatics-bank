@@ -117,7 +117,9 @@ test.describe("no-JS and reduced motion", () => {
   test("home and tutoring content is server rendered", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Попробуй сам" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Сложное становится простым" }),
+    ).toBeVisible();
     await expect(page.locator("#subjects a")).toHaveCount(2);
     await expect(page.locator(".helix img")).toBeVisible();
 

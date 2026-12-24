@@ -42,13 +42,10 @@ test.describe("conversion CTAs", () => {
     ).toBeVisible();
   });
 
-  test("home quiz shows a CTA after a correct answer", async ({ page }) => {
+  test("the cube explanation leads to worked examples", async ({ page }) => {
     await page.goto("/");
-
-    const options = page.getByRole("group", { name: "Варианты ответа" });
-    await options.getByRole("button", { name: "3", exact: true }).click();
-
-    await expect(page.getByRole("link", { name: "Ещё задачи" })).toBeVisible();
+    await page.getByRole("link", { name: "Смотреть разборы" }).click();
+    await expect(page).toHaveURL(/\/articles$/);
   });
 
   test("header offers a trial lesson", async ({ page, isMobile }) => {
