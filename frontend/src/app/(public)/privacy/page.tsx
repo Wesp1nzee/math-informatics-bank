@@ -13,7 +13,7 @@ export const metadata: Metadata = buildMetadata({
 export default function PrivacyPage() {
   return (
     <div className="legal">
-      <div className="wrap">
+      <div className="mimir-width">
         <p className="mono legal__eyebrow">Документы</p>
         <h1>Политика обработки персональных данных</h1>
         <p className="legal__lead">

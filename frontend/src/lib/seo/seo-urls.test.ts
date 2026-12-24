@@ -96,7 +96,7 @@ describe("SEO absolute URLs", () => {
     expect(articleLd.author).toEqual({
       "@type": "Organization",
       "@id": seo.ORGANIZATION_ID,
-      name: "ОСНОВА",
+      name: "mimir",
     });
     expect(articleLd.publisher).toMatchObject({ "@id": seo.ORGANIZATION_ID });
 

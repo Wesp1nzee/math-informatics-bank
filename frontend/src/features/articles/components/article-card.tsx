@@ -7,10 +7,11 @@ import type { Article } from "@/features/articles/types";
 
 export function ArticleCard({ article }: { article: Article }) {
   return (
-    <article className="h-full">
+    <article className="h-full w-full">
       <Link
         href={getArticlePath(article.slug)}
-        className="group border-line bg-surface ease-soft hover:border-ink shadow-card hover:shadow-float flex h-full flex-col gap-3 rounded-xl border p-7 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1"
+        data-subject={article.subject}
+        className="study-card group border-line bg-surface ease-soft hover:border-ink shadow-card hover:shadow-float flex h-full flex-col gap-3 rounded-xl border p-7 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1"
       >
         <ArticleMeta article={article} />
         <h3 className="group-hover:text-accent text-2xl leading-tight font-medium tracking-[-0.02em] transition-colors">

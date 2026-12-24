@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, JetBrains_Mono, Onest, Source_Serif_4 } from "next/font/google";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/onest";
+import "@fontsource-variable/source-serif-4/wght-italic.css";
+import "@fontsource/jetbrains-mono/500.css";
 import Script from "next/script";
 import type { ReactNode } from "react";
 
@@ -9,33 +12,7 @@ import { YandexMetrika } from "@/lib/analytics/yandex-metrika";
 import { JsonLd } from "@/components/seo/json-ld";
 import { organizationJsonLd, webSiteJsonLd } from "@/lib/seo/json-ld";
 import "./globals.css";
-
-const geist = Geist({
-  subsets: ["latin", "cyrillic"],
-  variable: "--font-geist",
-  display: "swap",
-});
-
-const sourceSerif = Source_Serif_4({
-  subsets: ["latin", "cyrillic"],
-  style: ["italic"],
-  variable: "--font-source-serif",
-  display: "swap",
-});
-
-const onest = Onest({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "700", "800"],
-  variable: "--font-onest",
-  display: "swap",
-});
-
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ["latin", "cyrillic"],
-  weight: ["500"],
-  variable: "--font-jetbrains",
-  display: "swap",
-});
+import "./brand.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -47,12 +24,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="ru"
-      className={`${geist.variable} ${sourceSerif.variable} ${onest.variable} ${jetBrainsMono.variable}`}
-      data-scroll-behavior="smooth"
-      suppressHydrationWarning
-    >
+    <html lang="ru" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col" suppressHydrationWarning>
         <JsonLd data={[organizationJsonLd(), webSiteJsonLd()]} />
         <Script

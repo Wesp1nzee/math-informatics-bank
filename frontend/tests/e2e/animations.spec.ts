@@ -1,50 +1,54 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("animations", () => {
-  test("hero graph is draggable with the keyboard", async ({ page }) => {
-    await page.goto("/");
+test("the cube plays only in view and can be paused", async ({ page }) => {
+  await page.goto("/");
+  const video = page.locator(".cube video");
+  await expect(video).toHaveJSProperty("readyState", 0);
+  await video.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Приостановить анимацию" }).click();
+  await expect(video).toHaveJSProperty("paused", true);
+  await page.getByRole("button", { name: "Запустить анимацию" }).click();
+  await expect(video).toHaveJSProperty("paused", false);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(video).toHaveJSProperty("paused", true);
+});
 
-    const slider = page.getByRole("slider", {
-      name: "Положение точки на графике",
-    });
-    await slider.focus();
-    await page.keyboard.press("ArrowRight");
+test("the cube net stays visible if the video fails", async ({ page }) => {
+  await page.route("**/cube-*.mp4", (route) => route.abort());
+  await page.goto("/");
+  const video = page.locator(".cube video");
+  await video.scrollIntoViewIfNeeded();
+  await expect(video).not.toHaveAttribute("src");
+  await expect(video).toHaveAttribute("poster", "/mimir/cube-net.webp");
+  await expect(page.locator(".cube button")).toHaveCount(0);
+});
 
-    await expect(slider).toHaveValue("2.05");
-    await expect(slider).toHaveAttribute("aria-valuetext", /f′\(x\) = 3\.2/);
-  });
+test("reduced motion keeps both illustrations still", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const figure = page.locator(".intro img");
+  await expect(figure).toHaveCount(1);
+  await expect(figure).toHaveAttribute("src", "/mimir/wave.webp");
+  await figure.hover();
+  await expect(figure).toHaveCSS("transform", "none");
+  const video = page.locator(".cube video");
+  await video.scrollIntoViewIfNeeded();
+  await expect(video).not.toHaveAttribute("src");
+  await expect(video).toHaveAttribute("poster", "/mimir/cube-net.webp");
+  await expect(page.locator(".cube button")).toHaveCount(0);
+});
 
-  test("code demo can be paused and skipped", async ({ page }) => {
-    await page.goto("/");
-
-    await page.getByRole("tab", { name: "Информатика" }).click();
-    await page
-      .locator('[role="tabpanel"][data-active="true"]')
-      .scrollIntoViewIfNeeded();
-
-    await page.getByRole("button", { name: "Пауза" }).click();
-    await expect(page.getByRole("button", { name: "Продолжить" })).toBeVisible();
-
-    await page.getByRole("button", { name: "Пропустить" }).click();
-    await expect(page.getByText(/Вывод:/)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Повторить" })).toBeVisible();
-  });
-
-  test("reduced motion keeps the hero visible and the graph usable", async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
-
-    await expect(
-      page.getByRole("heading", { level: 1, name: /Математика/ }),
-    ).toBeVisible();
-
-    const slider = page.getByRole("slider", {
-      name: "Положение точки на графике",
-    });
-    await slider.focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(slider).toHaveValue("2.05");
-  });
+test("dark theme persists across reloads", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Сменить тему" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator(".cube video")).toHaveAttribute(
+    "src",
+    "/mimir/cube-dark.mp4",
+  );
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });

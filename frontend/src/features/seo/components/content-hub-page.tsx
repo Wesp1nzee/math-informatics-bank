@@ -82,6 +82,7 @@ export function ContentHubPage({ hub }: { hub: SeoContentHub }) {
       />
 
       <PageHero
+        illustration={hub.subject}
         breadcrumbs={crumbs}
         eyebrow={hub.eyebrow}
         title={hub.h1}

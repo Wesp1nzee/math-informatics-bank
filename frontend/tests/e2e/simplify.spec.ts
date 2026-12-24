@@ -4,7 +4,9 @@ const PAGES = ["/", "/podgotovka"];
 
 for (const path of PAGES) {
   test.describe(`${path} simplification rules`, () => {
-    test("has no text smaller than 14px except code and SVG ticks", async ({ page }) => {
+    test("has no text smaller than 14px except code and SVG ticks", async ({
+      page,
+    }) => {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
 
@@ -59,14 +61,12 @@ for (const path of PAGES) {
 
       const scrollAnimations = await page.evaluate(
         () =>
-          document
-            .getAnimations()
-            .filter((animation) => {
-              const timeline = animation.timeline as unknown as {
-                constructor?: { name?: string };
-              } | null;
-              return Boolean(timeline?.constructor?.name?.includes("Scroll"));
-            }).length,
+          document.getAnimations().filter((animation) => {
+            const timeline = animation.timeline as unknown as {
+              constructor?: { name?: string };
+            } | null;
+            return Boolean(timeline?.constructor?.name?.includes("Scroll"));
+          }).length,
       );
       expect(scrollAnimations).toBe(0);
     });
@@ -117,13 +117,17 @@ test.describe("no-JS and reduced motion", () => {
   test("home and tutoring content is server rendered", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Попробуйте сами" })).toBeVisible();
-    await expect(page.locator('[role="tabpanel"]')).toHaveCount(2);
-    await expect(page.locator("[data-static-code]")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Сложное становится простым" }),
+    ).toBeVisible();
+    await expect(page.locator("#subjects a")).toHaveCount(2);
+    await expect(page.locator(".helix img")).toBeVisible();
 
     await page.goto("/podgotovka");
-    await expect(page.locator("[data-lead-form]").first()).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Как проходит пробное" })).toBeVisible();
+    await expect(page.getByRole("form", { name: "Заявка на занятия" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Как проходит пробное" }),
+    ).toBeVisible();
   });
 });
 
@@ -135,15 +139,11 @@ test.describe("reduced motion", () => {
     await page.waitForTimeout(700);
     const running = await page.evaluate(
       () =>
-        document
-          .getAnimations()
-          .filter((animation) => {
-            if (animation.playState !== "running") return false;
-            const duration = Number(
-              animation.effect?.getTiming().duration ?? 0,
-            );
-            return duration > 10;
-          }).length,
+        document.getAnimations().filter((animation) => {
+          if (animation.playState !== "running") return false;
+          const duration = Number(animation.effect?.getTiming().duration ?? 0);
+          return duration > 10;
+        }).length,
     );
     expect(running).toBe(0);
   });
