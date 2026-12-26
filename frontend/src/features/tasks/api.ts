@@ -52,32 +52,23 @@ export async function getTasks(
   page = 1,
 ): Promise<TaskListResult> {
   if (isServerApiConfigured()) {
-    try {
-      const response = await serverRequest<TaskListDto>("/tasks", {
-        searchParams: {
-          subject: filters.subject,
-          level: filters.level,
-          page,
-          page_size: TASK_PAGE_SIZE,
-        },
-      });
+    const response = await serverRequest<TaskListDto>("/tasks", {
+      searchParams: {
+        subject: filters.subject,
+        level: filters.level,
+        page,
+        page_size: TASK_PAGE_SIZE,
+      },
+    });
 
-      return {
-        items: response.items,
-        total: response.total,
-        page: response.page,
-        pageSize: response.page_size,
-        pageCount: Math.max(1, Math.ceil(response.total / response.page_size)),
-        isDemo: false,
-      };
-    } catch (error) {
-      if (
-        !isApiError(error) ||
-        (error.kind !== "network" && error.kind !== "timeout")
-      ) {
-        throw error;
-      }
-    }
+    return {
+      items: response.items,
+      total: response.total,
+      page: response.page,
+      pageSize: response.page_size,
+      pageCount: Math.max(1, Math.ceil(response.total / response.page_size)),
+      isDemo: false,
+    };
   }
 
   return listLocalTasks(filters, page);
@@ -151,6 +142,7 @@ export async function getTasksByTopics(
       ) {
         throw error;
       }
+      return [];
     }
   }
 
@@ -177,6 +169,7 @@ export async function getRelatedTasks(task: Task, limit = 3): Promise<Task[]> {
       ) {
         throw error;
       }
+      return [];
     }
   }
 
@@ -210,21 +203,19 @@ export async function getTaskIds(): Promise<string[]> {
   const pageSize = 100;
   let page = 1;
   let total = 0;
-  try {
-    do {
-      const response = await serverRequest<TaskListDto>("/tasks", {
-        searchParams: { page, page_size: pageSize },
-      });
-      ids.push(...response.items.map((task) => task.id));
-      total = response.total;
-      page += 1;
-    } while (ids.length < total);
-  } catch (error) {
-    if (isApiError(error) && (error.kind === "network" || error.kind === "timeout")) {
-      return [];
-    }
-    throw error;
-  }
-
+  do {
+    const response = await serverRequest<TaskListDto>("/tasks", {
+      searchParams: { page, page_size: pageSize },
+    });
+    if (
+      response.page !== page ||
+      (!response.items.length && response.total > ids.length)
+    )
+      throw new Error("Incomplete tasks response");
+    ids.push(...response.items.map((task) => task.id));
+    total = response.total;
+    page += 1;
+  } while (ids.length < total);
+  if (new Set(ids).size !== total) throw new Error("Inconsistent tasks response");
   return ids;
 }

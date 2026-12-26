@@ -10,14 +10,16 @@ import {
   selectDiagnosticItems,
 } from "@/features/diagnostics";
 import { breadcrumbJsonLd } from "@/lib/seo/json-ld";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { PublishedLinks, publishedMetadata } from "@/lib/seo/live";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Диагностика по математике и информатике",
-  description:
-    "Бесплатная диагностика без регистрации: 10 задач разных тем с отчётом о том, где вы теряете баллы. Дальше — разбор результата на пробном занятии.",
-  path: "/diagnostika",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return publishedMetadata({
+    title: "Диагностика по математике и информатике",
+    description:
+      "Бесплатная диагностика без регистрации: 10 задач разных тем с отчётом о том, где вы теряете баллы. Дальше — разбор результата на пробном занятии.",
+    path: "/diagnostika",
+  });
+}
 
 export default function DiagnosticsPage() {
   const items = selectDiagnosticItems(DEMO_DIAGNOSTIC_ITEMS, 10);
@@ -58,6 +60,7 @@ export default function DiagnosticsPage() {
           </div>
         ) : null}
       </Section>
+      <PublishedLinks path="/diagnostika" />
     </>
   );
 }

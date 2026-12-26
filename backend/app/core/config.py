@@ -17,6 +17,7 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
+    seo_host: str | None = None
     app_name: str = "Site Bank API"
     app_version: str = "0.1.0"
     env: Literal["dev", "test", "prod"] = "dev"

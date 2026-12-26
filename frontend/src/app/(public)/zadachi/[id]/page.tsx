@@ -16,7 +16,7 @@ import { TaskStatement } from "@/features/tasks/components/task-statement";
 import { getRelatedTasks, getTaskById } from "@/features/tasks/api";
 import { SUBJECT_LABEL, SUBJECT_PATH } from "@/features/tasks/labels";
 import { breadcrumbJsonLd, learningResourceJsonLd } from "@/lib/seo/json-ld";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { PublishedLinks, publishedMetadata } from "@/lib/seo/live";
 import { formatMinutes } from "@/lib/utils/format";
 
 type TaskPageProps = { params: Promise<{ id: string }> };
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: TaskPageProps): Promise<Metad
   const task = await getTaskById(id);
 
   if (!task) {
-    return buildMetadata({
+    return publishedMetadata({
       title: "Задача не найдена",
       description: "Запрашиваемая задача не найдена в банке.",
       path: `/zadachi/${id}`,
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: TaskPageProps): Promise<Metad
     });
   }
 
-  return buildMetadata({
+  return publishedMetadata({
     title: `${task.title} — задача #${task.id}`,
     description: `${task.summary} ${SUBJECT_LABEL[task.subject]}, ${task.examLabel}. Ответ и решение по шагам.`,
     path: `/zadachi/${task.id}`,
@@ -144,6 +144,7 @@ export default async function TaskPage({ params }: TaskPageProps) {
           <Link href="/zadachi">Вернуться в банк задач</Link>
         </Button>
       </Section>
+      <PublishedLinks path={`/zadachi/${task.id}`} />
     </>
   );
 }

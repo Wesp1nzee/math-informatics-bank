@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, CircleAlert, Send, SendHorizontal, Sparkles } from "lucide-react";
+import { recordDelivery } from "../attribution";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -174,7 +175,7 @@ export function TutorLeadForm({
     try {
       const result = await submitTutorLead(toInput(formValues), channels);
       setDelivery(result);
-      track(ANALYTICS_EVENTS.leadFormSubmit, { channel: result });
+      recordDelivery(result);
       pulseWorld("ok");
       onSent?.();
       reset();
@@ -194,7 +195,7 @@ export function TutorLeadForm({
       "_blank",
       "noopener,noreferrer",
     );
-    track(ANALYTICS_EVENTS.leadFormSubmit, { channel: "telegram" });
+    recordDelivery("telegram");
   }
 
   if (delivery) {
@@ -251,7 +252,7 @@ export function TutorLeadForm({
       onChange={syncSnapshot}
       noValidate
       data-lead-form=""
-      className="lead-form border-line bg-surface shadow-card flex flex-col gap-5 rounded-2xl border p-5 md:p-6"
+      className="lead-form ym-hide-content border-line bg-surface shadow-card flex flex-col gap-5 rounded-2xl border p-5 md:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-ink-soft m-0 text-sm">

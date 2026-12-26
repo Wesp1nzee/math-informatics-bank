@@ -7,6 +7,8 @@ export const ANALYTICS_EVENTS = {
   ctaView: "cta_view",
   ctaClick: "cta_click",
   leadFormStart: "lead_form_start",
+  telegramOpen: "lead_telegram_open",
+  emailOpen: "lead_email_open",
   leadFormSubmit: "lead_form_submit",
   leadFormError: "lead_form_error",
   scrollDepth: "scroll_depth",

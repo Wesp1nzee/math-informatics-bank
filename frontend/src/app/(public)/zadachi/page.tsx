@@ -17,17 +17,28 @@ import {
 } from "@/features/tasks/search-params";
 import { describeApiError } from "@/lib/api/errors";
 import { breadcrumbJsonLd } from "@/lib/seo/json-ld";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { PublishedLinks, publishedMetadata } from "@/lib/seo/live";
 import { formatTaskCount } from "@/lib/utils/format";
 import { buildQueryHref } from "@/lib/utils/url";
 import Link from "next/link";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Банк задач по математике и информатике",
-  description:
-    "Задачи ОГЭ и ЕГЭ по математике и информатике с ответами и пошаговыми решениями. Фильтры по предмету и сложности, без регистрации.",
-  path: "/zadachi",
-});
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const page = parsePageParam(params.page);
+  const filters = parseTaskFilters(params);
+  const paged = page > 1 && !filters.subject && !filters.level;
+  return publishedMetadata({
+    title:
+      "Банк задач по математике и информатике" + (paged ? ` — страница ${page}` : ""),
+    description:
+      "Задачи ОГЭ и ЕГЭ по математике и информатике с ответами и пошаговыми решениями. Фильтры по предмету и сложности, без регистрации.",
+    path: paged ? `/zadachi?page=${page}` : "/zadachi",
+  });
+}
 
 const BASE_PATH = "/zadachi";
 
@@ -142,6 +153,7 @@ export default function TasksPage({
       <Section bordered>
         <TaskCatalogue searchParams={searchParams} />
       </Section>
+      <PublishedLinks path="/zadachi" />
     </>
   );
 }

@@ -25,7 +25,7 @@ async def submit_lead(
     session: AsyncSession = Depends(get_session),
 ) -> TutorLeadCreated:
     ip = get_client_ip(request)
-    return await create_lead(session, payload, ip=ip)
+    return await create_lead(session, payload, ip=ip, host=request.url.hostname)
 
 
 @router.get("", response_model=list[TutorLeadRead], summary="Список заявок (админ)")

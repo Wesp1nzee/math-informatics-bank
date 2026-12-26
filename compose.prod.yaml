@@ -25,7 +25,7 @@ services:
 
   web:
     build:
-      context: ./frontend
+      context: ${FRONTEND_CONTEXT:-./frontend}
       args:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?set NEXT_PUBLIC_SITE_URL}
         NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:?set NEXT_PUBLIC_API_BASE_URL}
@@ -39,6 +39,7 @@ services:
         NEXT_PUBLIC_YM_ID: ${NEXT_PUBLIC_YM_ID:-}
     restart: unless-stopped
     environment:
+      SITEMAP_CACHE_DIR: /app/sitemaps
       API_BASE_URL: ${API_BASE_URL:-http://api:8000}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
       NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
@@ -49,6 +50,8 @@ services:
       NEXT_PUBLIC_TUTOR_VIDEO: ${NEXT_PUBLIC_TUTOR_VIDEO:-}
       NEXT_PUBLIC_TUTOR_ABOUT: ${NEXT_PUBLIC_TUTOR_ABOUT}
       NEXT_PUBLIC_YM_ID: ${NEXT_PUBLIC_YM_ID:-}
+    volumes:
+      - sitemaps:/app/sitemaps
     expose:
       - "3000"
     depends_on:
@@ -63,6 +66,7 @@ services:
     env_file:
       - deploy/.env.production
     environment:
+      SEO_HOST: ${SITE_DOMAIN}
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:?set POSTGRES_USER}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-site_bank}
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-172.28.0.0/16}
     expose:
@@ -87,6 +91,37 @@ services:
     networks:
       - internal
 
+  seo-agent:
+    profiles: [seo]
+    build: ./backend
+    command: ["python", "-m", "app.domains.seo.worker"]
+    restart: unless-stopped
+    env_file:
+      - deploy/.env.seo
+    environment:
+      SEO_HOST: ${SITE_DOMAIN:?set SITE_DOMAIN}
+      SEO_METRIKA_ID: ${NEXT_PUBLIC_YM_ID:-}
+    volumes:
+      - ./deploy/secrets:/run/seo:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      caddy:
+        condition: service_started
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from pathlib import Path; import time; assert time.time() - (Path.home() / '.seo-heartbeat').stat().st_mtime < 180"
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    networks:
+      - internal
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
   db:
     image: postgres:17-alpine
     restart: unless-stopped
@@ -110,6 +145,7 @@ services:
 
 volumes:
   pgdata:
+  sitemaps:
   media:
   caddy_data:
   caddy_config:

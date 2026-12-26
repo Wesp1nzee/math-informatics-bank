@@ -7,6 +7,7 @@ import type { TaskSubject } from "@/features/tasks/types";
 
 export type ArticleListResult = {
   items: Article[];
+  unavailable?: boolean;
   isDemo: boolean;
 };
 
@@ -25,7 +26,7 @@ export async function getArticles(): Promise<ArticleListResult> {
       }
       // The API is configured but unavailable: do not link to demo article slugs
       // that are not published by the API.
-      return { items: [], isDemo: true };
+      return { items: [], isDemo: false, unavailable: true };
     }
   }
 

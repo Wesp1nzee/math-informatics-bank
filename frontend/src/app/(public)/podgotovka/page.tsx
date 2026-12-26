@@ -10,14 +10,16 @@ import {
   serviceJsonLd,
   breadcrumbJsonLd,
 } from "@/lib/seo/json-ld";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { PublishedLinks, publishedMetadata } from "@/lib/seo/live";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Репетиторство: индивидуальные занятия по математике и информатике",
-  description:
-    "Индивидуальные занятия по математике и информатике для подготовки к ОГЭ и ЕГЭ. Находим пробелы по темам и выстраиваем работу вокруг них.",
-  path: "/podgotovka",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return publishedMetadata({
+    title: "Репетиторство: индивидуальные занятия по математике и информатике",
+    description:
+      "Индивидуальные занятия по математике и информатике для подготовки к ОГЭ и ЕГЭ. Находим пробелы по темам и выстраиваем работу вокруг них.",
+    path: "/podgotovka",
+  });
+}
 
 export default function TutoringRoute() {
   const { tutor } = siteConfig;
@@ -48,6 +50,7 @@ export default function TutoringRoute() {
         })}
       />
       <TutoringPage />
+      <PublishedLinks path="/podgotovka" />
     </>
   );
 }

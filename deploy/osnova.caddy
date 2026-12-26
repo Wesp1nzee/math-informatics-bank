@@ -1,0 +1,6 @@
+# Mount only after mimir-lab.ru serves the corresponding pages.
+http://osnova-lab.ru, https://osnova-lab.ru, http://www.osnova-lab.ru, https://www.osnova-lab.ru {
+	@read method GET HEAD
+	redir @read https://mimir-lab.ru{uri} 301
+	respond 405
+}

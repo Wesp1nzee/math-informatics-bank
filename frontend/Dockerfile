@@ -55,6 +55,7 @@ COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=build --chown=nextjs:nodejs /app/public ./public
 
+RUN mkdir /app/sitemaps && chown nextjs:nodejs /app/sitemaps
 USER nextjs
 EXPOSE 3000
 

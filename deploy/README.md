@@ -22,6 +22,8 @@ same disk is not a disaster-recovery plan.
 
 ## Restore
 
+If the [SEO worker](../docs/seo-agent.md) is deployed, stop it before restoring. Reapply `deploy/seo-permissions.sql` after migration and verify access and the remaining DeepSeek budget before restarting it.
+
 ```bash
 # Stop writers first; keep the database container running.
 docker compose --env-file deploy/.env.production -f compose.prod.yaml stop api web

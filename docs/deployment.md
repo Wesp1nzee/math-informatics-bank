@@ -4,6 +4,8 @@ This guide describes a single-VPS deployment: Caddy (TLS + reverse proxy),
 Next.js (`web`), FastAPI (`api`) and PostgreSQL (`db`). Only Caddy publishes
 ports; the API and database stay on the internal Docker network.
 
+For mimir, follow the [domain migration and SEO worker guide](seo-agent.md). After cutover include `-f compose.move.yaml` after `-f compose.prod.yaml` whenever deploying Caddy.
+
 ## 1. VPS and DNS
 
 1. Create an Ubuntu LTS VPS with at least 2 vCPU / 2 GB RAM / 20 GB disk.

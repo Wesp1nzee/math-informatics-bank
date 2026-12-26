@@ -26,7 +26,10 @@ test.describe("SEO basics", () => {
       const canonical = page.locator('link[rel="canonical"]');
       await expect(canonical).toHaveAttribute("href", /^https?:\/\/.+/);
 
-      expect(await page.locator('meta[property="og:image"]').count()).toBe(0);
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+        "content",
+        /\/og\/default\.png$/,
+      );
     });
   }
 
@@ -84,4 +87,14 @@ test.describe("SEO basics", () => {
       expect(response.headers()["content-type"]).toContain("image/png");
     }
   });
+});
+
+test("catalog pagination keeps the correct canonical, without tracking parameters", async ({
+  page,
+}) => {
+  await page.goto("/zadachi?page=2&utm_source=test");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/zadachi\?page=2$/,
+  );
 });

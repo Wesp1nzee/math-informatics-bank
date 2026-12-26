@@ -22,6 +22,7 @@ async def create_lead(
     payload: TutorLeadCreate,
     *,
     ip: str | None = None,
+    host: str | None = None,
 ) -> TutorLeadCreated:
     settings = get_settings()
 
@@ -55,6 +56,9 @@ async def create_lead(
         message=payload.message,
         consent=payload.consent,
         status=LeadStatus.NEW,
+        source=payload.source,
+        landing_path=payload.landing_path,
+        landing_host=host,
         ip_hash=ip_hash,
     )
     session.add(lead)

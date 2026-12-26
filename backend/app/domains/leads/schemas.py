@@ -38,6 +38,10 @@ def _contact_looks_sane(value: str) -> str:
 
 
 class TutorLeadCreate(BaseModel):
+    source: Literal["site", "google", "yandex", "other", "paid"] = "site"
+    landing_path: str | None = Field(
+        default=None, max_length=512, pattern=r"^/(?:[a-z0-9_-]+(?:/[a-z0-9_-]+)*)?$"
+    )
     name: str | None = Field(None, max_length=128)
     contact: str = Field(..., max_length=256, description="Telegram, телефон или e-mail")
     exam: LeadExam

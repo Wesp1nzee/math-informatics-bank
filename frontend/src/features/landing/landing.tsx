@@ -38,7 +38,7 @@ export function LandingPage({ teacher }: { teacher?: TeacherProfile }) {
               </span>
             </h1>
             <p className="summary">
-              Математика и информатика для 9–11 классов. Решай задачи, изучай разборы и
+              Математика и информатика для 7–11 классов. Решай задачи, изучай разборы и
               готовься к экзаменам в своём темпе.
             </p>
             <div className="choices">

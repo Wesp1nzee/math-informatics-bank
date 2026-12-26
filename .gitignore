@@ -20,3 +20,8 @@ frontend/screenshots/
 video-studio/node_modules/
 video-studio/out/
 video-studio
+
+# Private agent settings and credentials
+deploy/.env.seo
+deploy/secrets/
+*.seo-snapshot.json

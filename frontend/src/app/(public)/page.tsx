@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 
 import { LandingPage } from "@/features/landing/landing";
 import { siteConfig } from "@/lib/constants/site";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { PublishedLinks, publishedMetadata } from "@/lib/seo/live";
 
-export const metadata: Metadata = buildMetadata({
-  title: "mimir — Математика и информатика, 9–11 классы",
-  description:
-    "Задачи, разборы и индивидуальные занятия по математике и информатике для 9–11 классов. Подготовка к ОГЭ и ЕГЭ.",
-  path: "/",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return publishedMetadata({
+    title: "mimir — Математика и информатика, 7–11 классы",
+    description:
+      "Задачи, разборы и индивидуальные занятия по математике и информатике для 7–11 классов. Подготовка к ОГЭ и ЕГЭ.",
+    path: "/",
+  });
+}
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -42,6 +44,7 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <LandingPage teacher={teacher} />
+      <PublishedLinks path="/" />
     </>
   );
 }
