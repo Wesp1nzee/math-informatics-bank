@@ -10,12 +10,6 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-COPY app ./app
-COPY migrations ./migrations
-COPY scripts ./scripts
-RUN uv sync --frozen --no-dev --no-install-project
-
-
 FROM python:3.14-slim AS runtime
 
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PATH="/app/.venv/bin:$PATH"
@@ -23,12 +17,8 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PATH="/app/.venv/bin:$PATH"
 RUN useradd --create-home --shell /usr/sbin/nologin appuser
 
 WORKDIR /app
+COPY --parents --chmod=u=rwX,go=rX alembic.ini migrations scripts content app ./
 COPY --from=builder /app/.venv /app/.venv
-COPY alembic.ini ./
-COPY migrations ./migrations
-COPY scripts ./scripts
-COPY content ./content
-COPY app ./app
 
 USER appuser
 EXPOSE 8000

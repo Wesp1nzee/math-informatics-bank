@@ -7,7 +7,7 @@ import { TaskTypePageView } from "@/features/seo/components/task-type-page";
 import { getContentHubByPath } from "@/features/seo/content-pages";
 import { loadTaskTypePageData } from "@/features/seo/load-task-type-page";
 import { getTaskTypePage } from "@/features/seo/pages";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { PublishedLinks, publishedMetadata } from "@/lib/seo/live";
 
 type PageProps = { params: Promise<{ exam: string; taskType: string }> };
 
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { exam, taskType } = await params;
   const contentHub = getContentHubByPath(`/informatika/${exam}/${taskType}`);
   if (contentHub) {
-    return buildMetadata({
+    return publishedMetadata({
       title: contentHub.metaTitle,
       description: contentHub.metaDescription,
       path: contentHub.path,
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const page = getTaskTypePage("informatika", exam, taskType);
   if (!page) {
-    return buildMetadata({
+    return publishedMetadata({
       title: "Страница не найдена",
       description: "Такого разбора нет.",
       path: `/informatika/${exam}/${taskType}`,
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const article = await getArticleBySlug(page.slug);
   if (!article) {
-    return buildMetadata({
+    return publishedMetadata({
       title: "Разбор готовится",
       description: "Материал по этому типу задания ещё не опубликован.",
       path: page.path,
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     });
   }
 
-  return buildMetadata({
+  return publishedMetadata({
     title: article.title,
     description: article.description,
     path: page.path,
@@ -55,7 +55,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function InformatikaTaskTypePage({ params }: PageProps) {
   const { exam, taskType } = await params;
   const contentHub = getContentHubByPath(`/informatika/${exam}/${taskType}`);
-  if (contentHub) return <ContentHubPage hub={contentHub} />;
+  if (contentHub)
+    return (
+      <>
+        <ContentHubPage hub={contentHub} />
+        <PublishedLinks path={contentHub.path} />
+      </>
+    );
 
   const page = getTaskTypePage("informatika", exam, taskType);
   if (!page) notFound();
@@ -64,11 +70,14 @@ export default async function InformatikaTaskTypePage({ params }: PageProps) {
   if (!data) notFound();
 
   return (
-    <TaskTypePageView
-      page={page}
-      article={data.article}
-      relatedArticles={data.relatedArticles}
-      relatedTasks={data.relatedTasks}
-    />
+    <>
+      <TaskTypePageView
+        page={page}
+        article={data.article}
+        relatedArticles={data.relatedArticles}
+        relatedTasks={data.relatedTasks}
+      />
+      <PublishedLinks path={page.path} />
+    </>
   );
 }

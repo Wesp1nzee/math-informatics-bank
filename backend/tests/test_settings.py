@@ -109,13 +109,9 @@ async def test_trusted_host_middleware_allows_configured_host() -> None:
 
 
 async def test_cors_preflight_allows_private_network_requests() -> None:
-    app = create_app(
-        Settings(env="test", cors_origins=["http://127.0.0.1:3210"])
-    )
+    app = create_app(Settings(env="test", cors_origins=["http://127.0.0.1:3210"]))
 
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as client:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         response = await client.options(
             "/api/v1/tasks/4/check",
             headers={

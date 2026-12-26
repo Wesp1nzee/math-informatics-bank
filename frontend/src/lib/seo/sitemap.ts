@@ -14,13 +14,8 @@ import {
 import { siteConfig } from "@/lib/constants/site";
 import { toValidDate } from "@/lib/utils/date";
 
-export const dynamic = "force-dynamic";
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [taskIds, articles] = await Promise.all([
-    getTaskIds().catch(() => []),
-    getPublishedArticles().catch(() => []),
-  ]);
+  const [taskIds, articles] = await Promise.all([getTaskIds(), getPublishedArticles()]);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: siteConfig.url, changeFrequency: "weekly", priority: 1 },
@@ -48,7 +43,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const publishedBySlug = new Map(articles.map((article) => [article.slug, article]));
 
-  const taskTypeRoutes: MetadataRoute.Sitemap = SEO_TASK_TYPE_PAGES.map((page) => {
+  const taskTypeRoutes: MetadataRoute.Sitemap = SEO_TASK_TYPE_PAGES.filter((page) =>
+    publishedBySlug.has(page.slug),
+  ).map((page) => {
     const article = publishedBySlug.get(page.slug);
     return {
       url: `${siteConfig.url}${page.path}`,

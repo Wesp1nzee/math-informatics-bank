@@ -1,4 +1,4 @@
-import { clientRequest } from "@/lib/api/client";
+import { saveLead } from "./attribution";
 import { ApiError } from "@/lib/api/errors";
 import { buildLeadMailto, buildLeadTelegramHref } from "@/features/tutor-leads/content";
 import type {
@@ -12,7 +12,7 @@ export async function submitTutorLead(
   channels: ContactChannels,
 ): Promise<TutorLeadDelivery> {
   if (channels.apiConfigured) {
-    await clientRequest<void>("/tutor-leads", { method: "POST", body: input });
+    await saveLead(input);
     return "api";
   }
 

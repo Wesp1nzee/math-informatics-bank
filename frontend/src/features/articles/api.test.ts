@@ -83,6 +83,10 @@ describe("article API loading", () => {
   it("returns no demo articles when the configured API is unreachable", async () => {
     mockedRequest.mockRejectedValue(new ApiError("network", "down"));
 
-    await expect(getArticles()).resolves.toEqual({ items: [], isDemo: true });
+    await expect(getArticles()).resolves.toEqual({
+      items: [],
+      isDemo: false,
+      unavailable: true,
+    });
   });
 });

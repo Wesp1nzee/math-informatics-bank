@@ -13,6 +13,7 @@ from app.db.base import Base
 from app.domains.articles import models as _articles
 from app.domains.leads import models as _leads
 from app.domains.progress import models as _progress
+from app.domains.seo import models as _seo
 from app.domains.sessions import models as _sessions
 from app.domains.solutions import models as _solutions
 from app.domains.subjects import models as _subjects
@@ -24,6 +25,7 @@ _MODEL_MODULES = (
     _articles,
     _leads,
     _progress,
+    _seo,
     _sessions,
     _solutions,
     _subjects,

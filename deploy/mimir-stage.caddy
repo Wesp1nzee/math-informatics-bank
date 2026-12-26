@@ -1,0 +1,14 @@
+http://www.mimir-lab.ru, https://www.mimir-lab.ru {
+	redir https://mimir-lab.ru{uri} 301
+}
+
+mimir-lab.ru {
+	encode zstd gzip
+	@backend path /api/* /health
+	handle @backend {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy web-next:3000
+	}
+}

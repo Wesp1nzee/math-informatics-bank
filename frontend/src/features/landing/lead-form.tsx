@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 
-import { clientRequest } from "@/lib/api/client";
+import { saveLead, recordDelivery } from "@/features/tutor-leads/attribution";
 import { isPublicApiConfigured } from "@/lib/api/config";
 import { ANALYTICS_EVENTS, track } from "@/lib/analytics";
 import { mailHref, siteConfig, telegramHref } from "@/lib/constants/site";
@@ -114,20 +114,17 @@ export function LeadForm() {
 
     try {
       if (isPublicApiConfigured()) {
-        await clientRequest<void>("/tutor-leads", {
-          method: "POST",
-          body: {
-            name,
-            contact,
-            exam: "other",
-            subject: SUBJECT_MAP[subject],
-            message: grade ? `Класс: ${grade}` : undefined,
-            consent: true,
-            website: website || undefined,
-          },
+        await saveLead({
+          name,
+          contact,
+          exam: "other",
+          subject: SUBJECT_MAP[subject],
+          message: grade ? `Класс: ${grade}` : undefined,
+          consent: true,
+          website: website || undefined,
         });
         showStatus("ok", "Заявка отправлена. Спасибо, свяжемся с вами.");
-        track(ANALYTICS_EVENTS.leadFormSubmit, { channel: "api" });
+        recordDelivery("api");
         form.reset();
         setSent(true);
         return;
@@ -144,7 +141,7 @@ export function LeadForm() {
           "noopener,noreferrer",
         );
         showStatus("ok", "Открываю Telegram с готовым сообщением.");
-        track(ANALYTICS_EVENTS.leadFormSubmit, { channel: "telegram" });
+        recordDelivery("telegram");
         setSent(true);
         return;
       }
@@ -156,7 +153,7 @@ export function LeadForm() {
           "noopener,noreferrer",
         );
         showStatus("ok", "Открываю почтовый клиент с готовым письмом.");
-        track(ANALYTICS_EVENTS.leadFormSubmit, { channel: "email" });
+        recordDelivery("email");
         setSent(true);
         return;
       }
@@ -179,7 +176,7 @@ export function LeadForm() {
   return (
     <form
       id="form"
-      className="f"
+      className="f ym-hide-content"
       noValidate
       data-r
       aria-label="Заявка на занятия"
@@ -192,6 +189,7 @@ export function LeadForm() {
           ref={nameRef}
           id="name"
           name="name"
+          className="ym-disable-keys"
           type="text"
           autoComplete="name"
           placeholder="Как к вам обращаться"
@@ -233,6 +231,7 @@ export function LeadForm() {
             ref={contactRef}
             id="contact"
             name="contact"
+            className="ym-disable-keys"
             type="text"
             autoComplete="tel"
             placeholder="+7 900 000-00-00 или @username"

@@ -1,0 +1,30 @@
+name: Public site availability
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions: {}
+jobs:
+  check:
+    if: vars.MONITOR_DOMAIN == 'osnova-lab.ru' || vars.MONITOR_DOMAIN == 'mimir-lab.ru'
+    timeout-minutes: 3
+    runs-on: ubuntu-latest
+    env:
+      SITE: https://${{ vars.MONITOR_DOMAIN }}
+    steps:
+      - name: Verify the public page and database independently of the VPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 2 --max-time 12 "$SITE/" | grep -F '<h1' >/dev/null
+          curl -fsS --retry 2 --max-time 12 "$SITE/api/health" | jq -e '.database == true and .status == "ok"'
+      - name: Notify owner
+        if: failure()
+        env:
+          TOKEN: ${{ secrets.MONITOR_TELEGRAM_TOKEN }}
+          OWNER: ${{ secrets.MONITOR_TELEGRAM_OWNER }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$OWNER" ]; then
+            curl -fsS --max-time 10 "https://api.telegram.org/bot$TOKEN/sendMessage" \
+              --data-urlencode "chat_id=$OWNER" --data-urlencode "text=Сбой внешней проверки $SITE или API" >/dev/null
+          fi

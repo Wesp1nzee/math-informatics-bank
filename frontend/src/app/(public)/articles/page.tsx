@@ -8,19 +8,21 @@ import { ArticleCard } from "@/features/articles/components/article-card";
 import { getArticles } from "@/features/articles/api";
 import { isSeoArticleSlug } from "@/features/seo/pages";
 import { breadcrumbJsonLd } from "@/lib/seo/json-ld";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { PublishedLinks, publishedMetadata } from "@/lib/seo/live";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Статьи и разборы",
-  description:
-    "Разборы задач, типичных ошибок и способов мышления по математике и информатике для подготовки к ОГЭ и ЕГЭ.",
-  path: "/articles",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return publishedMetadata({
+    title: "Статьи и разборы",
+    description:
+      "Разборы задач, типичных ошибок и способов мышления по математике и информатике для подготовки к ОГЭ и ЕГЭ.",
+    path: "/articles",
+  });
+}
 
 export default async function ArticlesPage() {
-  const { items: allItems, isDemo } = await getArticles();
+  const { items: allItems, isDemo, unavailable } = await getArticles();
   const items = allItems.filter((article) => !isSeoArticleSlug(article.slug));
 
   return (
@@ -52,6 +54,9 @@ export default async function ArticlesPage() {
           ))}
         </ul>
 
+        {unavailable && (
+          <p role="status">Не удалось загрузить статьи. Попробуйте позже.</p>
+        )}
         {isDemo ? (
           <div className="mt-10">
             <DemoNotice>
@@ -61,6 +66,7 @@ export default async function ArticlesPage() {
           </div>
         ) : null}
       </Section>
+      <PublishedLinks path="/articles" />
     </>
   );
 }

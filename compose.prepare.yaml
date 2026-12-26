@@ -1,0 +1,21 @@
+# Temporary second renderer, with the same frontend revision and new public URLs.
+# Keep SITE_DOMAIN=osnova-lab.ru until both copies have been checked.
+services:
+  caddy:
+    volumes:
+      - ./deploy/mimir-stage.caddy:/etc/caddy/redirects/mimir-stage.caddy:ro
+    depends_on:
+      web-next:
+        condition: service_started
+  web-next:
+    extends:
+      file: compose.prod.yaml
+      service: web
+    build:
+      args:
+        NEXT_PUBLIC_SITE_URL: https://mimir-lab.ru
+        NEXT_PUBLIC_API_BASE_URL: https://mimir-lab.ru
+        API_BASE_URL: https://mimir-lab.ru
+    environment:
+      NEXT_PUBLIC_SITE_URL: https://mimir-lab.ru
+      NEXT_PUBLIC_API_BASE_URL: https://mimir-lab.ru

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { SubjectTutoringPage } from "@/features/seo/components/subject-tutoring-page";
 import { getTutorLanding } from "@/features/seo/content-pages";
 import { isSeoSubject } from "@/features/seo/pages";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { PublishedLinks, publishedMetadata } from "@/lib/seo/live";
 
 type PageProps = { params: Promise<{ subject: string }> };
 
@@ -17,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { subject } = await params;
   if (!isSeoSubject(subject)) {
-    return buildMetadata({
+    return publishedMetadata({
       title: "Страница не найдена",
       description: "Такого раздела нет.",
       path: `/repetitor/${subject}`,
@@ -26,14 +26,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
   const landing = getTutorLanding(subject);
   if (!landing) {
-    return buildMetadata({
+    return publishedMetadata({
       title: "Страница не найдена",
       description: "Такого раздела нет.",
       path: `/repetitor/${subject}`,
       noIndex: true,
     });
   }
-  return buildMetadata({
+  return publishedMetadata({
     title: landing.metaTitle,
     description: landing.metaDescription,
     path: landing.path,
@@ -45,5 +45,10 @@ export default async function RepetitorSubjectPage({ params }: PageProps) {
   if (!isSeoSubject(subject)) notFound();
   const landing = getTutorLanding(subject);
   if (!landing) notFound();
-  return <SubjectTutoringPage landing={landing} />;
+  return (
+    <>
+      <SubjectTutoringPage landing={landing} />
+      <PublishedLinks path={landing.path} />
+    </>
+  );
 }

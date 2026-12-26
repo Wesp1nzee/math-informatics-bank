@@ -19,7 +19,7 @@ import {
 } from "@/features/articles/api";
 import { getSeoArticlePath } from "@/features/seo/pages";
 import { articleJsonLd, breadcrumbJsonLd } from "@/lib/seo/json-ld";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { PublishedLinks, publishedMetadata } from "@/lib/seo/live";
 
 type ArticlePageProps = { params: Promise<{ slug: string }> };
 
@@ -37,7 +37,7 @@ export async function generateMetadata({
   const article = await getArticleBySlug(slug);
 
   if (!article) {
-    return buildMetadata({
+    return publishedMetadata({
       title: "Статья не найдена",
       description: "Запрашиваемая статья не найдена.",
       path: `/articles/${slug}`,
@@ -45,7 +45,7 @@ export async function generateMetadata({
     });
   }
 
-  return buildMetadata({
+  return publishedMetadata({
     title: article.title,
     description: article.description,
     path: `/articles/${article.slug}`,
@@ -139,6 +139,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           <Link href="/articles">Все статьи</Link>
         </Button>
       </Section>
+      <PublishedLinks path={`/articles/${article.slug}`} />
     </>
   );
 }

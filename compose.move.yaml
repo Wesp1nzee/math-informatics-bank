@@ -1,0 +1,5 @@
+# Use together with compose.prod.yaml only when SITE_DOMAIN=mimir-lab.ru
+services:
+  caddy:
+    volumes:
+      - ./deploy/osnova.caddy:/etc/caddy/redirects/osnova.caddy:ro

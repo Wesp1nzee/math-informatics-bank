@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from app.domains.articles.router import router as articles_router
 from app.domains.leads.router import router as leads_router
 from app.domains.progress.router import router as progress_router
+from app.domains.seo.router import router as seo_router
 from app.domains.solutions.router import router as solutions_router
 from app.domains.subjects.router import router as subjects_router
 from app.domains.tasks.router import router as tasks_router
@@ -21,3 +22,4 @@ router.include_router(articles_router)
 router.include_router(leads_router)
 router.include_router(users_router)
 router.include_router(progress_router)
+router.include_router(seo_router)

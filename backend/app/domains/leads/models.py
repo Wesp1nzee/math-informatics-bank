@@ -45,4 +45,6 @@ class TutorLead(TimestampMixin, Base):
         Enum(LeadStatus, name="lead_status", values_callable=enum_values), default=LeadStatus.NEW
     )
     source: Mapped[str] = mapped_column(String(64), default="site")
+    landing_path: Mapped[str | None] = mapped_column(String(512))
+    landing_host: Mapped[str | None] = mapped_column(String(253))
     ip_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
