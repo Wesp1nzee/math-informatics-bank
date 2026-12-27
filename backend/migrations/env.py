@@ -12,6 +12,7 @@ from app.core.config import get_settings
 from app.db.base import Base
 from app.domains.articles import models as _articles
 from app.domains.leads import models as _leads
+from app.domains.lessons import models as _lessons
 from app.domains.progress import models as _progress
 from app.domains.sessions import models as _sessions
 from app.domains.solutions import models as _solutions
@@ -23,6 +24,7 @@ from app.domains.users import models as _users
 _MODEL_MODULES = (
     _articles,
     _leads,
+    _lessons,
     _progress,
     _sessions,
     _solutions,

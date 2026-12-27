@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 
 import { siteConfig } from "@/lib/constants/site";
 import { themeInitScript } from "@/lib/theme";
-import { YandexMetrika } from "@/lib/analytics/yandex-metrika";
 import { JsonLd } from "@/components/seo/json-ld";
 import { organizationJsonLd, webSiteJsonLd } from "@/lib/seo/json-ld";
 import "./globals.css";
@@ -61,7 +60,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           dangerouslySetInnerHTML={{ __html: themeInitScript }}
         />
         {children}
-        <YandexMetrika />
       </body>
     </html>
   );

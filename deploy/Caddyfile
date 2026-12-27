@@ -9,6 +9,25 @@ www.{$SITE_DOMAIN} {
 {$SITE_DOMAIN} {
 	encode zstd gzip
 
+	handle_path /urok/* {
+		root * /srv/board
+		header {
+			Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
+			X-Frame-Options "DENY"
+			X-Content-Type-Options nosniff
+			X-Robots-Tag "noindex, nofollow"
+			Referrer-Policy no-referrer
+			Cache-Control no-store
+			Content-Security-Policy "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; worker-src 'self' blob:; media-src 'self' blob:; connect-src 'self' blob: data:"
+		}
+		@lesson path_regexp ^/[a-f0-9-]{36}$
+		rewrite @lesson /index.html
+		file_server
+	}
+
+	@private path /api/v1/lessons* /api/v1/auth/* /api/v1/users/me
+	header @private Cache-Control "no-store"
+
 	@backend path /api/* /health
 	handle @backend {
 		reverse_proxy api:8000

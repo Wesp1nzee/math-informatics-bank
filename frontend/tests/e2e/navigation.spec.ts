@@ -12,13 +12,29 @@ test.describe("navigation and layout", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
-  test("tutoring CTA reaches the request page", async ({ page }) => {
+  test("tutoring navigation reaches the request page", async ({ page, isMobile }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: /Подробнее о занятиях/ }).click();
+    if (isMobile) await page.getByRole("button", { name: "Открыть меню" }).click();
+    await page
+      .getByRole("link", { name: "Репетиторство", exact: true })
+      .first()
+      .click();
     await expect(page).toHaveURL(/\/podgotovka(#request)?$/);
     await expect(
-      page.getByRole("heading", { level: 1, name: /Индивидуальные занятия/ }),
+      page.getByRole("heading", { level: 1, name: /Занятия.*математике.*информатике/ }),
     ).toBeVisible();
+  });
+
+  test("teacher cabinet requires login and excludes analytics", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Кабинет преподавателя" }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByLabel("Электронная почта")).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      /noindex/,
+    );
+    await expect(page.locator("#yandex-metrika")).toHaveCount(0);
   });
 
   test("catalogue filters and pagination work", async ({ page }) => {

@@ -1,17 +1,18 @@
 # Deployment
 
 This guide describes a single-VPS deployment: Caddy (TLS + reverse proxy),
-Next.js (`web`), FastAPI (`api`) and PostgreSQL (`db`). Only Caddy publishes
-ports; the API and database stay on the internal Docker network.
+Next.js (`web`), FastAPI (`api`) and PostgreSQL (`db`). The Caddy image includes the lesson room. The coturn service uses the Linux host network. The API and database stay on the internal Docker network.
+
+**Existing deployments** must add the TURN environment variables and firewall rules before updating. See the [lesson deployment guide](online-lessons.md).
 
 ## 1. VPS and DNS
 
-1. Create an Ubuntu LTS VPS with at least 2 vCPU / 2 GB RAM / 20 GB disk.
+1. Create an Ubuntu LTS VPS with at least 2 vCPU / 4 GB RAM / 20 GB disk with additional memory or swap for builds.
 2. Point an `A` record (and `AAAA` if you have IPv6) for the site domain to the
    server IP. Wait for DNS propagation.
 3. Install Docker Engine and the Compose plugin:
    `curl -fsSL https://get.docker.com | sh` (or the official Docker docs).
-4. Allow inbound TCP 22, 80 and 443 in the firewall; do not expose 3000, 8000
+4. Allow inbound TCP 22, 80, 443 and 3478, UDP 3478 and UDP 49160–49200. Do not expose 3000, 8000
    or 5432.
 
 ## 2. Get the code and configure
@@ -29,6 +30,7 @@ Fill in `deploy/.env.production`:
 
 - `SITE_DOMAIN`, `ACME_EMAIL`, `NEXT_PUBLIC_SITE_URL`,
   `NEXT_PUBLIC_API_BASE_URL` (all the same public origin);
+- `TURN_HOST`, `TURN_SECRET` and `TURN_EXTERNAL_IP` as described in the [lesson deployment guide](online-lessons.md),
 - `POSTGRES_PASSWORD` and `POSTGRES_USER` — do not keep the example password;
 - `IP_HASH_SALT` — `openssl rand -hex 32`;
 - `ALLOWED_HOSTS` — the public domain plus `localhost,127.0.0.1,api` for the

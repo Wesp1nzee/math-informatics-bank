@@ -1,3 +1,4 @@
+import { YandexMetrika } from "@/lib/analytics/yandex-metrika";
 import type { ReactNode } from "react";
 
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -19,6 +20,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       </main>
       <div className="relative z-[1]">
         <SiteFooter />
+        <YandexMetrika />
       </div>
       <ScrollReveal />
     </>
