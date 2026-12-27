@@ -29,6 +29,9 @@ describe("lesson viewer", () => {
       expect(parts.filter((part) => part.last)).toEqual([
         parts[parts.length - 1],
       ]);
+      for (const part of parts) {
+        expect(() => encodeURIComponent(part.text)).not.toThrow();
+      }
       expect(JSON.parse(parts.map((part) => part.text).join(""))).toEqual(
         payload,
       );

@@ -5,6 +5,7 @@ COPY package.json yarn.lock .npmrc ./
 COPY packages ./packages
 RUN yarn install --frozen-lockfile --non-interactive && yarn cache clean
 COPY tutor ./tutor
+COPY tsconfig.json ./
 RUN yarn tutor:build
 
 FROM caddy:2.10-alpine

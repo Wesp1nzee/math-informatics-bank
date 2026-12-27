@@ -47,12 +47,19 @@ export function fit(view: View, width: number, height: number) {
 export function* chunks(lane: Part["lane"], data: unknown): Generator<Part> {
   const text = JSON.stringify(data);
   const size = 48000;
-  for (let i = 0; i < text.length; i += size) {
+  for (let i = 0; i < text.length; ) {
+    let end = Math.min(i + size, text.length);
+    // Each chunk must be valid UTF-8 when the server forwards it separately.
+    const lastUnit = text.charCodeAt(end - 1);
+    if (lastUnit >= 0xd800 && lastUnit <= 0xdbff) {
+      end--;
+    }
     yield {
       lane,
-      text: text.slice(i, i + size),
-      last: i + size >= text.length,
+      text: text.slice(i, end),
+      last: end === text.length,
     };
+    i = end;
   }
 }
 

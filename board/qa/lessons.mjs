@@ -36,6 +36,13 @@ const t = await open(1400, 900);
 const s = await open(960, 720);
 const scene = [];
 const images = [];
+async function waitForScene(condition, message) {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    if (condition()) return;
+    await s.waitForTimeout(100);
+  }
+  assert.fail(message);
+}
 let pointerDown = false;
 let liveStroke = false;
 s.on("websocket", (socket) => {
@@ -73,7 +80,7 @@ try {
   await t.getByLabel("Электронная почта").fill(process.env.LESSON_EMAIL);
   await t.getByLabel("Пароль").fill(process.env.LESSON_PASSWORD);
   await click(t, "Войти");
-  await t.getByLabel("Название занятия").fill("Квадратные уравнения");
+  await t.getByLabel("Название занятия").fill("Производная функции");
   await click(t, "Создать занятие");
   await t.waitForURL("**/urok/*");
   await devices(t);
@@ -121,6 +128,41 @@ try {
   await t.waitForTimeout(650);
   await t.screenshot({ path: "test-results/teacher.png" });
   await s.screenshot({ path: "test-results/student.png" });
+  const lastOrder = () => scene.findLast((frame) => frame.order).order;
+  const ink = scene
+    .flatMap((f) => f.changes)
+    .find((el) => el.type === "freedraw");
+  assert(lastOrder().includes(ink.id));
+  await t.keyboard.press("Control+z");
+  await waitForScene(
+    () => !lastOrder().includes(ink.id),
+    "Undo was not mirrored",
+  );
+  await t.keyboard.press("Control+Shift+z");
+  await waitForScene(
+    () => lastOrder().includes(ink.id),
+    "Redo was not mirrored",
+  );
+  const { y } = scene.at(-1).view;
+  await t.mouse.wheel(0, 100);
+  await waitForScene(
+    () => scene.at(-1).view.y !== y,
+    "Viewport did not follow",
+  );
+  await t.keyboard.press("k");
+  await t.mouse.down();
+  await t.mouse.move(620, 550, { steps: 10 });
+  await waitForScene(
+    () =>
+      scene.some(
+        (f) =>
+          f.cursor?.pointer?.tool === "laser" && f.cursor.button === "down",
+      ),
+    "Laser pointer was not mirrored",
+  );
+  await t.mouse.up();
+  await t.keyboard.press("v");
+  console.log("Undo, redo, pan and laser OK");
   await t.getByTitle("Выключить камеру").click();
   await s.waitForFunction(
     () => document.querySelector("video:not(.self)").style.opacity === "0",
