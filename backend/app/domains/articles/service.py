@@ -236,9 +236,7 @@ async def check_article_exercise(
         is_correct = answer.strip() == block.data.correct_option_id
         explanation = block.data.explanation if is_correct else None
     elif block.type == "text_input":
-        is_correct = _text_matches(
-            answer, block.data.correct_answer, block.data.case_sensitive
-        )
+        is_correct = _text_matches(answer, block.data.correct_answer, block.data.case_sensitive)
         explanation = block.data.explanation if is_correct else None
     elif block.type == "matching":
         normalized = "".join(ch for ch in answer.strip() if ch.isdigit())
