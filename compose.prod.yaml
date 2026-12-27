@@ -28,7 +28,9 @@ services:
     restart: unless-stopped
     network_mode: host
     command:
-      - -n
+      - -c
+      - /dev/null
+      - --pidfile=/var/tmp/turnserver.pid
       - --log-file=stdout
       - --no-cli
       - --no-tls
@@ -38,6 +40,8 @@ services:
       - --static-auth-secret=${TURN_SECRET:?set TURN_SECRET}
       - --realm=${TURN_HOST:?set TURN_HOST}
       - --external-ip=${TURN_EXTERNAL_IP:?set TURN_EXTERNAL_IP}
+      - --listening-ip=${TURN_BIND_IP:-${TURN_EXTERNAL_IP:?set TURN_EXTERNAL_IP}}
+      - --relay-ip=${TURN_BIND_IP:-${TURN_EXTERNAL_IP:?set TURN_EXTERNAL_IP}}
       - --listening-port=3478
       - --min-port=49160
       - --max-port=49200
