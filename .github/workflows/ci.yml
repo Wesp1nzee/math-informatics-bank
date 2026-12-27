@@ -6,6 +6,23 @@ on:
   pull_request:
 
 jobs:
+  board:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: board
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.0"
+      - run: corepack enable
+      - run: yarn install --frozen-lockfile --non-interactive
+      - run: yarn test:typecheck
+      - run: yarn tutor:lint
+      - run: yarn tutor:test
+      - run: yarn tutor:build
+
   backend:
     runs-on: ubuntu-latest
     defaults:
