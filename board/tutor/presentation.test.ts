@@ -43,7 +43,7 @@ describe("screen presentation", () => {
     share.toggle();
     share.close();
     await Promise.resolve();
-    expect(track.stop).toHaveBeenCalledOnce();
+    expect(track.stop).toHaveBeenCalledTimes(1);
     expect(send).not.toHaveBeenCalled();
     expect(replace).not.toHaveBeenCalled();
   });
@@ -53,7 +53,7 @@ describe("screen presentation", () => {
     share.toggle();
     await Promise.resolve();
     share.setPresenter(false);
-    expect(track.stop).toHaveBeenCalledOnce();
+    expect(track.stop).toHaveBeenCalledTimes(1);
     expect(replace).not.toHaveBeenCalledWith(track);
     expect(render).toHaveBeenLastCalledWith(
       expect.objectContaining({ source: "remote", pending: false }),
