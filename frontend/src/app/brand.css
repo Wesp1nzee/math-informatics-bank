@@ -117,7 +117,7 @@
 html:not([data-theme="dark"]) .mimir-actions .lucide-sun {
   display: none;
 }
-@media (max-width: 1000px) {
+@media (max-width: 1190px) {
   .mimir-links {
     display: none;
   }
@@ -449,7 +449,7 @@ footer {
   color: var(--iris);
   text-decoration: underline;
 }
-@media (max-width: 1000px) {
+@media (max-width: 1190px) {
   .progress-strip {
     top: 68px;
   }
