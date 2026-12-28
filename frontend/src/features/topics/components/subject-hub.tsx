@@ -43,6 +43,15 @@ export async function SubjectHub({ subject }: { subject: TaskSubject }) {
             <h2 id="subject-covers-title" className="heading-3">
               Что разбираем
             </h2>
+            <Link
+              href={subject === "matematika" ? "/lab/functions" : "/lab/python"}
+              className="text-accent mt-4 inline-block hover:underline"
+            >
+              {subject === "matematika"
+                ? "Построить график в лаборатории"
+                : "Разобрать программу в лаборатории"}{" "}
+              →
+            </Link>
           </div>
           <ul className="text-ink-soft desk:col-span-6 desk:col-start-7 col-span-12 m-0 grid list-none gap-3 p-0 text-lg sm:grid-cols-2">
             {content.covers.map((item) => (

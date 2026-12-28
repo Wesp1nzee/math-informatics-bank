@@ -1,3 +1,4 @@
+import { catalog as tools } from "@/features/lab/extra";
 import type { MetadataRoute } from "next";
 
 import { getPublishedArticles } from "@/features/articles/api";
@@ -23,6 +24,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const staticRoutes: MetadataRoute.Sitemap = [
+    ...["", ...tools.map((t) => "/" + t.id)].map((path) => ({
+      url: siteConfig.url + "/lab" + path,
+      priority: 0.8,
+    })),
     { url: siteConfig.url, changeFrequency: "weekly", priority: 1 },
     { url: `${siteConfig.url}/zadachi`, changeFrequency: "daily", priority: 0.9 },
     { url: `${siteConfig.url}/matematika`, changeFrequency: "weekly", priority: 0.8 },

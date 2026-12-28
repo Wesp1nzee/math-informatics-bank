@@ -6,6 +6,7 @@ export type NavItem = {
 export const mainNav = [
   { href: "/zadachi", label: "Задачи" },
   { href: "/articles", label: "Статьи" },
+  { href: "/lab", label: "Лаборатория" },
   { href: "/podgotovka", label: "Репетиторство" },
 ] as const satisfies readonly NavItem[];
 
