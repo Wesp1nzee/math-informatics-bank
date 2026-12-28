@@ -43,9 +43,9 @@ export default function Login() {
     <div className="grid items-center gap-12 md:grid-cols-2">
       <div className="hidden md:block">
         <p className="eyebrow">Онлайн-занятия</p>
-        <h1 className="heading-2">
+        <div className="heading-2">
           Кабинет <span className="text-accent">преподавателя</span>
-        </h1>
+        </div>
         <Image
           src="/mimir/signal.webp"
           alt=""
@@ -60,7 +60,9 @@ export default function Login() {
       >
         <div>
           <p className="eyebrow">mimir meet</p>
-          <h2 className="heading-3">Вход для преподавателя</h2>
+          <h1 className="heading-3">
+            Вход<span className="md:hidden"> для преподавателя</span>
+          </h1>
         </div>
         <label className="grid gap-2 text-sm font-medium">
           Электронная почта

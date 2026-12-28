@@ -514,7 +514,10 @@
   font-size: 13px;
   padding: 6px 9px;
 }
-.room .tb-status.ok {
+.room .excalidraw .HintViewer {
+  display: none;
+}
+.room .tb button.tb-status.ok {
   color: var(--quiet);
 }
 .room .tb button.primary {
@@ -699,10 +702,6 @@
     aspect-ratio: 1.5;
   }
 
-  .video-tile .avatar {
-    width: 34px;
-    height: 34px;
-  }
   .caption {
     bottom: 2px;
     left: 2px;

@@ -21,7 +21,10 @@ test.describe("navigation and layout", () => {
       .click();
     await expect(page).toHaveURL(/\/podgotovka(#request)?$/);
     await expect(
-      page.getByRole("heading", { level: 1, name: /Занятия.*математике.*информатике/ }),
+      page.getByRole("heading", {
+        level: 1,
+        name: /Индивидуальные занятия/,
+      }),
     ).toBeVisible();
   });
 
