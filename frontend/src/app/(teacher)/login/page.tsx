@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Video } from "lucide-react";
+import Image from "next/image";
 import { Button, ButtonArrow } from "@/components/ui/button";
 import { clientRequest } from "@/lib/api/client";
 import { isApiError, describeApiError } from "@/lib/api/errors";
@@ -40,46 +40,61 @@ export default function Login() {
     }
   }
   return (
-    <form
-      onSubmit={submit}
-      className="bg-surface border-line shadow-card mx-auto mt-6 grid max-w-md gap-5 rounded-2xl border p-7 sm:p-10"
-    >
-      <div className="bg-accent-soft text-accent grid size-12 place-items-center rounded-xl">
-        <Video />
+    <div className="grid items-center gap-12 md:grid-cols-2">
+      <div className="hidden md:block">
+        <p className="eyebrow">Онлайн-занятия</p>
+        <h1 className="heading-2">
+          Кабинет <span className="text-accent">преподавателя</span>
+        </h1>
+        <Image
+          src="/mimir/signal.webp"
+          alt=""
+          width={275}
+          height={322}
+          className="mx-auto mt-8"
+        />
       </div>
-      <h1 className="text-3xl font-semibold tracking-tight">Вход для преподавателя</h1>
-      <label className="grid gap-2 text-sm font-medium">
-        Электронная почта
-        <input
-          className="border-line-strong bg-canvas rounded-lg border p-3"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-        />
-      </label>
-      <label className="grid gap-2 text-sm font-medium">
-        Пароль
-        <input
-          className="border-line-strong bg-canvas rounded-lg border p-3"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-        />
-      </label>
-      {error && (
-        <p className="text-danger" role="alert">
-          {error}
+      <form
+        onSubmit={submit}
+        className="bg-surface border-line shadow-card mx-auto grid w-full max-w-md gap-5 rounded-[30px] border p-7 sm:p-10"
+      >
+        <div>
+          <p className="eyebrow">mimir meet</p>
+          <h2 className="heading-3">Вход для преподавателя</h2>
+        </div>
+        <label className="grid gap-2 text-sm font-medium">
+          Электронная почта
+          <input
+            className="border-line-strong bg-canvas rounded-lg border p-3"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+          />
+        </label>
+        <label className="grid gap-2 text-sm font-medium">
+          Пароль
+          <input
+            className="border-line-strong bg-canvas rounded-lg border p-3"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+          />
+        </label>
+        {error && (
+          <p className="text-danger" role="alert">
+            {error}
+          </p>
+        )}
+        <Button disabled={busy}>
+          {busy ? "Входим…" : "Войти"}
+          <ButtonArrow />
+        </Button>
+        <p className="text-ink-faint text-sm">
+          Если вы ученик, откройте ссылку от преподавателя. Вход в аккаунт не нужен.
         </p>
-      )}
-      <Button disabled={busy}>
-        {busy ? "Входим…" : "Войти"}
-        <ButtonArrow />
-      </Button>
-      <p className="text-ink-faint text-sm">
-        Если вы ученик, откройте ссылку от преподавателя. Вход в аккаунт не нужен.
-      </p>
-    </form>
+      </form>
+    </div>
   );
 }

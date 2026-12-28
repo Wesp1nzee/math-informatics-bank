@@ -171,7 +171,7 @@ export function Board({
         {empty && (
           <section className="tb tb-welcome">
             <div className="tb-sketch">
-              <img src="/urok/mark.svg" alt="" />
+              <img src="/mimir/stack.webp" alt="" />
             </div>
             <h1>С чего начнём урок?</h1>
             <p>Выберите задачу или перенесите PDF на доску</p>

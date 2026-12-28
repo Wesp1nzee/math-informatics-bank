@@ -66,9 +66,9 @@ export default function Lessons() {
     <>
       <div className="mb-9 flex items-center justify-between gap-2">
         <div>
-          <p className="text-accent mb-2 text-sm font-medium">Кабинет преподавателя</p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">
-            Мои занятия
+          <p className="eyebrow">mimir meet</p>
+          <h1 className="heading-2">
+            Мои <span className="text-accent">занятия</span>
           </h1>
         </div>
         <Button
@@ -93,7 +93,7 @@ export default function Lessons() {
       {items && (
         <>
           <form
-            className="border-line bg-surface shadow-card mb-10 grid items-end gap-4 rounded-2xl border p-6 sm:grid-cols-[1fr_auto]"
+            className="border-line bg-surface shadow-card mb-10 grid items-end gap-4 rounded-[26px] border p-6 sm:grid-cols-[1fr_auto]"
             onSubmit={create}
           >
             <label className="grid gap-2 text-sm font-medium">
@@ -110,7 +110,7 @@ export default function Lessons() {
               Создать занятие
             </Button>
           </form>
-          <h2 className="mb-2 text-xl font-semibold">Доски занятий</h2>
+          <h2 className="heading-3 mb-2">Доски занятий</h2>
           <p className="text-ink-soft mb-6 text-sm">
             Записи хранятся в этом браузере. Для переноса на другое устройство скачайте
             копию доски.
@@ -124,13 +124,13 @@ export default function Lessons() {
             {items.map((item) => (
               <li
                 key={item.id}
-                className="bg-surface border-line flex flex-wrap items-center gap-4 rounded-xl border p-5"
+                className="bg-surface border-line flex flex-wrap items-center gap-4 rounded-[22px] border p-5"
               >
-                <div className="bg-accent-soft text-accent grid size-11 place-items-center rounded-xl">
+                <div className="bg-accent-soft text-accent grid size-11 place-items-center rounded-full">
                   {item.ended ? <NotebookPen /> : <Video />}
                 </div>
                 <div className="mr-auto min-w-0 flex-1 basis-44">
-                  <h3 className="font-semibold wrap-anywhere">{item.title}</h3>
+                  <h3 className="text-lg font-semibold wrap-anywhere">{item.title}</h3>
                   <p className="text-ink-faint mt-1 text-sm">
                     {new Date(item.created).toLocaleDateString("ru-RU")} ·{" "}
                     {item.ended ? "Завершено" : "Доступно по приглашению"}

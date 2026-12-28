@@ -13,12 +13,16 @@ import {
   Moon,
   PhoneOff,
   Sun,
-  UserRound,
+  ArrowRight,
   X,
   PanelRight,
   PanelRightClose,
 } from "lucide-react";
 import { Excalidraw } from "@excalidraw/excalidraw";
+
+import "@fontsource/jetbrains-mono/500.css";
+
+import "@fontsource-variable/onest";
 
 import { Board } from "./Board";
 import { message, selectBoard } from "./files";
@@ -34,6 +38,24 @@ import type { Editor } from "./model";
 
 type Local = ReturnType<typeof useDevices>;
 type Member = { lesson: Lesson; initial?: BoardData };
+
+function Brand() {
+  return (
+    <span className="meet-brand">
+      <svg viewBox="0 0 44 36" width="42" aria-hidden>
+        <path
+          d="M5 28 12 9C13.6 4.7 18.2 5.2 18.2 10L18 26C18 30 21.6 30 23 26L30 9C31.5 5 36 5 36.3 10L39 28"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="8"
+          strokeLinecap="round"
+        />
+      </svg>
+      <span>mimir</span>
+      <b>meet</b>
+    </span>
+  );
+}
 
 function Video({
   stream,
@@ -76,9 +98,11 @@ function Video({
         style={{ opacity: camera ? 1 : 0 }}
       />
       {!camera && (
-        <span className="avatar">
-          <UserRound size={30} />
-        </span>
+        <img
+          className="avatar"
+          alt=""
+          src={local ? "/mimir/signal.webp" : "/mimir/bloom.webp"}
+        />
       )}
       <span className="caption">
         {!audio && <MicOff size={14} />}
@@ -250,6 +274,7 @@ function Live({
             <ArrowLeft size={18} />
           </a>
         )}
+        <Brand />
         <strong>{lesson.title}</strong>
         <span
           className={`connection${online ? " connected" : ""}`}
@@ -485,8 +510,13 @@ function Lobby() {
   }
   if (notice) {
     return (
-      <div className="gate">
+      <div
+        className={
+          win.localStorage.getItem("theme") === "dark" ? "gate night" : "gate"
+        }
+      >
         <div>
+          <Brand />
           <h1>{notice}</h1>
           <a href="/">На главную</a>
         </div>
@@ -499,70 +529,83 @@ function Lobby() {
   const waiting = lesson?.role === "waiting";
   const invalid = lesson?.role === "visitor" && !invitation;
   return (
-    <div className="gate">
+    <div
+      className={
+        win.localStorage.getItem("theme") === "dark" ? "gate night" : "gate"
+      }
+    >
       <div>
-        <div className="gate-label">
-          <img src="/urok/mark.svg" width="30" alt="" />
-          Основа · Онлайн-занятие
-        </div>
-        <h1>
-          {waiting
-            ? "Ожидаем подтверждения"
-            : lesson?.title || "Вход на занятие"}
-        </h1>
-        {invalid ? (
-          <p>Откройте полную ссылку от преподавателя.</p>
-        ) : (
-          lesson &&
-          !lesson.ended && (
-            <>
+        <Brand />
+        <div className="gate-grid">
+          {lesson && !lesson.ended && !invalid && (
+            <section className="preview">
               <Self media={media} />
               <div className="gate-controls">
                 <Controls media={media} />
               </div>
-              <p>
-                {waiting
-                  ? "Преподаватель получил вашу заявку. Страница откроется автоматически."
-                  : "Камеру и микрофон можно включить сейчас или в ходе урока."}
-              </p>
-              {!waiting && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void submit();
-                  }}
-                >
-                  {lesson.role === "visitor" && (
-                    <label>
-                      Ваше имя
-                      <input
-                        autoFocus
-                        placeholder="Введите имя"
-                        required
-                        maxLength={64}
-                        value={name}
-                        onChange={(e) => rename(e.target.value)}
-                      />
-                    </label>
+            </section>
+          )}
+          <section>
+            <div className="gate-label">Онлайн-занятие</div>
+            <h1>
+              {waiting
+                ? "Ожидаем подтверждения"
+                : lesson?.title || "Вход на занятие"}
+            </h1>
+            {invalid ? (
+              <p>Откройте полную ссылку от преподавателя.</p>
+            ) : (
+              lesson &&
+              !lesson.ended && (
+                <>
+                  <p>
+                    {waiting
+                      ? "Преподаватель получил вашу заявку. Страница откроется автоматически."
+                      : "Камеру и микрофон можно включить сейчас или в ходе урока."}
+                  </p>
+                  {!waiting && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void submit();
+                      }}
+                    >
+                      {lesson.role === "visitor" && (
+                        <label>
+                          Ваше имя
+                          <input
+                            autoFocus
+                            placeholder="Введите имя"
+                            required
+                            maxLength={64}
+                            value={name}
+                            onChange={(e) => rename(e.target.value)}
+                          />
+                        </label>
+                      )}
+                      <button
+                        disabled={
+                          busy || (lesson.role === "visitor" && !name.trim())
+                        }
+                        className="enter"
+                      >
+                        {lesson.role === "visitor"
+                          ? "Запросить вход"
+                          : "Войти в занятие"}
+                        <ArrowRight size={20} />
+                      </button>
+                    </form>
                   )}
-                  <button
-                    disabled={
-                      busy || (lesson.role === "visitor" && !name.trim())
-                    }
-                    className="enter"
-                  >
-                    {lesson.role === "visitor"
-                      ? "Запросить вход"
-                      : "Войти в занятие"}
-                  </button>
-                </form>
-              )}
-            </>
-          )
-        )}
-        {(!lesson || lesson.ended) && !error && <p>Загружаем доску…</p>}
-        {(error || media.error) && <p role="alert">{error || media.error}</p>}
-        {lesson?.role === "teacher" && <a href="/uroki">Мои занятия</a>}
+                </>
+              )
+            )}
+            {(!lesson || lesson.ended) && !error && <p>Загружаем доску…</p>}
+            {(error || media.error) && (
+              <p role="alert">{error || media.error}</p>
+            )}
+            {lesson?.role === "teacher" && <a href="/uroki">Мои занятия</a>}
+          </section>
+        </div>
       </div>
     </div>
   );

@@ -3,7 +3,7 @@
   --line: #e4e6f0;
   --quiet: #666c84;
   --ink: #25293e;
-  font: 14px "Segoe UI", Arial, sans-serif;
+  font: 14px "Onest Variable", Arial, sans-serif;
   color: var(--ink);
   background: #f8f9fc;
 }
@@ -19,7 +19,7 @@ main {
   box-sizing: border-box;
 }
 .tb {
-  font: 14px/1.45 "Segoe UI", Arial, sans-serif;
+  font: 14px/1.45 "Onest Variable", Arial, sans-serif;
   color: var(--ink);
 }
 .tb button,
@@ -150,7 +150,7 @@ main {
   background: white;
   border-radius: 5px;
   padding: 1px 5px;
-  font: 12px "Segoe UI", sans-serif;
+  font: 12px "Onest Variable", sans-serif;
 }
 dialog.tb {
   border: 0;
