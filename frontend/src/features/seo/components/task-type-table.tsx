@@ -19,7 +19,7 @@ export function TaskTypeTable({
         >
           <span
             aria-hidden="true"
-            className="bg-surface-subtle text-ink-soft inline-flex size-9 shrink-0 items-center justify-center rounded-md text-sm font-medium tabular-nums"
+            className="bg-accent-soft text-accent inline-flex size-10 shrink-0 items-center justify-center rounded-full font-mono text-sm font-medium tabular-nums"
           >
             {item.number}
           </span>

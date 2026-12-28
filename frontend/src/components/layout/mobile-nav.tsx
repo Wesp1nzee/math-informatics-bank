@@ -8,7 +8,7 @@ import { BrandLogo } from "@/components/layout/brand-logo";
 import { buttonVariants } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { REQUEST_PATH } from "@/features/tutor-leads/content";
-import { mainNav } from "@/lib/constants/navigation";
+import { mainNav, subjectNav } from "@/lib/constants/navigation";
 import { cn } from "@/lib/utils/cn";
 
 export function MobileNav() {
@@ -26,7 +26,7 @@ export function MobileNav() {
       <Dialog.Portal>
         <Dialog.Overlay className="bg-ink/25 fixed inset-0 z-40" />
         <Dialog.Content
-          className="border-line bg-canvas fixed inset-x-0 top-0 z-50 border-b px-5 pb-5 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.4)]"
+          className="border-line bg-canvas fixed inset-x-0 top-0 z-50 max-h-dvh overflow-y-auto border-b px-5 pb-5 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.4)]"
           aria-label="Меню"
         >
           <Dialog.Title className="sr-only">Навигация</Dialog.Title>
@@ -48,7 +48,11 @@ export function MobileNav() {
           </div>
 
           <nav aria-label="Мобильная навигация" className="flex flex-col">
-            {mainNav.map((item) => (
+            {[
+              ...subjectNav,
+              ...mainNav,
+              { href: "/diagnostika", label: "Диагностика" },
+            ].map((item) => (
               <Dialog.Close asChild key={item.href}>
                 <Link
                   href={item.href}

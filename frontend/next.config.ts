@@ -39,6 +39,7 @@ function buildCsp(): string {
 }
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   output: "standalone",
   poweredByHeader: false,
   cacheComponents: false,

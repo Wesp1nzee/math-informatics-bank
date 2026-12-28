@@ -6,12 +6,12 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export const buttonVariants = cva(
-  "group/btn inline-flex items-center justify-center gap-2.5 rounded-md border border-transparent font-medium transition-[background-color,border-color,color,transform] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-60",
+  "group/btn inline-flex items-center justify-center gap-2.5 rounded-full border border-transparent font-medium transition-[background-color,border-color,color,transform] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-60",
   {
     variants: {
       variant: {
         primary:
-          "bg-accent-surface text-white shadow-[0_16px_34px_-20px_rgba(79,70,229,0.9)] hover:bg-accent-surface-hover hover:shadow-[0_20px_44px_-18px_rgba(79,70,229,0.8)]",
+          "bg-accent-surface text-white hover:bg-accent-surface-hover hover:-translate-y-0.5",
         secondary:
           "border-line-strong bg-surface/60 text-ink hover:border-ink hover:bg-surface",
         ghost: "text-ink hover:bg-surface-subtle",

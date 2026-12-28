@@ -5,7 +5,7 @@ import { formatDate, pluralize } from "@/lib/utils/format";
 export function ArticleMeta({ article }: { article: Article }) {
   return (
     <p className="text-ink-soft flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-      {article.subject ? (
+      {article.subject && !article.exam.includes(SUBJECT_LABEL[article.subject]) ? (
         <>
           <span>{SUBJECT_LABEL[article.subject]}</span>
           <span aria-hidden="true">·</span>

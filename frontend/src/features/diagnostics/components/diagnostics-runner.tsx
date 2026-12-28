@@ -98,9 +98,15 @@ export function DiagnosticsRunner({ items }: { items: readonly DiagnosticItem[] 
               return (
                 <li key={item.id} className="flex items-start gap-3">
                   {isCorrect ? (
-                    <CheckCircle2 aria-hidden className="text-success mt-0.5 size-5 shrink-0" />
+                    <CheckCircle2
+                      aria-hidden
+                      className="text-success mt-0.5 size-5 shrink-0"
+                    />
                   ) : (
-                    <XCircle aria-hidden className="text-danger mt-0.5 size-5 shrink-0" />
+                    <XCircle
+                      aria-hidden
+                      className="text-danger mt-0.5 size-5 shrink-0"
+                    />
                   )}
                   <div>
                     <p className="text-ink font-medium">
@@ -136,14 +142,29 @@ export function DiagnosticsRunner({ items }: { items: readonly DiagnosticItem[] 
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="diagnostic-questions flex flex-col gap-6"
+    >
+      <div className="progress-strip">
+        <span>
+          Отвечено {answeredCount} из {items.length}
+        </span>
+        <progress
+          aria-label="Прогресс диагностики"
+          max={items.length}
+          value={answeredCount}
+        />
+      </div>
       {items.map((item, index) => (
         <fieldset
           key={item.id}
           className="border-line bg-surface rounded-xl border p-5 md:p-6"
         >
-          <legend className="text-ink px-1 text-lg leading-snug font-medium">
-            {index + 1}. {item.prompt}
+          <legend className="question-title">
+            <span>{String(index + 1).padStart(2, "0")}</span>
+            {item.prompt}
           </legend>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {item.options.map((option) => {
@@ -190,9 +211,6 @@ export function DiagnosticsRunner({ items }: { items: readonly DiagnosticItem[] 
 
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit">Показать результат</Button>
-        <span className="text-ink-soft tabular-nums text-sm">
-          Отвечено {answeredCount} из {items.length}
-        </span>
       </div>
     </form>
   );

@@ -32,10 +32,15 @@ export default function DiagnosticsPage() {
         ])}
       />
       <PageHero
+        illustration="diagnostics"
         breadcrumbs={[{ name: "Главная", href: "/" }, { name: "Диагностика" }]}
         eyebrow="Бесплатно, без регистрации"
-        title="Где вы теряете баллы?"
-        description="Решите 10 задач разных тем. В конце увидите отчёт по темам — и сможете разобрать результат на пробном занятии."
+        title={
+          <>
+            Где теряются <em>баллы?</em>
+          </>
+        }
+        description="Ответь на 10 вопросов и получи отчёт по темам. Он покажет, что уже получается и где стоит потренироваться."
       />
 
       <Section bordered labelledBy="diagnostics-title">

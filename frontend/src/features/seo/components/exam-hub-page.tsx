@@ -50,6 +50,7 @@ export function ExamHubPage({ hub }: { hub: ExamHub }) {
       />
 
       <PageHero
+        illustration={subject}
         breadcrumbs={crumbs}
         eyebrow={hub.eyebrow}
         title={hub.h1}

@@ -37,6 +37,7 @@ export function TaskTypeHubPage({ hub }: { hub: ExamHub }) {
       />
 
       <PageHero
+        illustration={subject}
         breadcrumbs={crumbs}
         eyebrow={`${subjectLabel} · ${examLabel}`}
         title={`Задания ${examLabel} по ${

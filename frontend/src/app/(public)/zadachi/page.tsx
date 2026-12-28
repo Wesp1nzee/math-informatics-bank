@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/layout/section";
@@ -11,7 +10,6 @@ import { getTasks, type TaskFilters } from "@/features/tasks/api";
 import { Pagination } from "@/features/tasks/components/pagination";
 import { TaskFilters as TaskFiltersBar } from "@/features/tasks/components/task-filters";
 import { TaskList } from "@/features/tasks/components/task-list";
-import { TaskListSkeleton } from "@/features/tasks/components/task-list-skeleton";
 import {
   parsePageParam,
   parseTaskFilters,
@@ -131,15 +129,18 @@ export default function TasksPage({
         ])}
       />
       <PageHero
+        illustration="tasks"
         breadcrumbs={[{ name: "Главная", href: "/" }, { name: "Задачи" }]}
-        eyebrow="Банк задач"
-        title="Задачи по математике и информатике"
-        description="Условие, ответ и решение по шагам. Фильтруйте по предмету и сложности — ссылку можно сохранить или отправить."
+        eyebrow="Практика · ОГЭ и ЕГЭ"
+        title={
+          <>
+            Банк <em>задач</em>
+          </>
+        }
+        description="Выбери предмет и сложность. Реши задачу, проверь ответ и сравни своё решение с пошаговым разбором."
       />
       <Section bordered>
-        <Suspense fallback={<TaskListSkeleton />}>
-          <TaskCatalogue searchParams={searchParams} />
-        </Suspense>
+        <TaskCatalogue searchParams={searchParams} />
       </Section>
     </>
   );

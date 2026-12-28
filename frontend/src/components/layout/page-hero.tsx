@@ -1,7 +1,16 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
-
 import { Container } from "@/components/layout/container";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/seo/breadcrumbs";
+
+const illustrations = {
+  matematika: "form0",
+  informatika: "form1",
+  tasks: "stack",
+  articles: "bloom",
+  diagnostics: "signal",
+  tutor: "wave",
+} as const;
 
 type PageHeroProps = {
   eyebrow?: string;
@@ -9,6 +18,7 @@ type PageHeroProps = {
   description?: ReactNode;
   breadcrumbs?: readonly BreadcrumbItem[];
   children?: ReactNode;
+  illustration?: keyof typeof illustrations;
 };
 
 export function PageHero({
@@ -17,17 +27,31 @@ export function PageHero({
   description,
   breadcrumbs,
   children,
+  illustration,
 }: PageHeroProps) {
   return (
-    <section className="desk:pt-[150px] desk:pb-16 pt-[104px] pb-10 md:pt-32">
+    <section className="page-intro" data-art={illustration}>
       <Container>
-        {breadcrumbs && breadcrumbs.length > 0 ? (
-          <Breadcrumbs className="mb-8" items={breadcrumbs} />
-        ) : null}
-        {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
-        <h1 className="heading-2 max-w-[22ch] text-balance">{title}</h1>
-        {description ? <p className="body-large mt-6">{description}</p> : null}
-        {children}
+        {breadcrumbs?.length ? <Breadcrumbs items={breadcrumbs} /> : null}
+        <div className="page-intro-row">
+          <div className="page-copy">
+            {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+            <h1 className="heading-2">{title}</h1>
+            {description && <p className="body-large mt-5">{description}</p>}
+            {children}
+          </div>
+          {illustration && (
+            <div className="page-art">
+              <Image
+                src={`/mimir/${illustrations[illustration]}.webp`}
+                alt=""
+                unoptimized
+                fill
+                loading="eager"
+              />
+            </div>
+          )}
+        </div>
       </Container>
     </section>
   );

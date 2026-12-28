@@ -11,7 +11,7 @@ export function organizationJsonLd(): JsonLdObject {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
     "@id": ORGANIZATION_ID,
-    name: "ОСНОВА",
+    name: siteConfig.name,
     alternateName: siteConfig.tagline,
     url: siteConfig.url,
     logo: absoluteUrl("/images/logo.png"),
@@ -25,7 +25,7 @@ export function webSiteJsonLd(): JsonLdObject {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": WEBSITE_ID,
-    name: "ОСНОВА",
+    name: siteConfig.name,
     alternateName: siteConfig.tagline,
     url: siteConfig.url,
     inLanguage: "ru-RU",
@@ -71,11 +71,11 @@ export function articleJsonLd(input: {
     ...(input.image ? { image: absoluteUrl(input.image) } : {}),
     author: authorName
       ? { "@type": "Person", name: authorName }
-      : { "@type": "Organization", "@id": ORGANIZATION_ID, name: "ОСНОВА" },
+      : { "@type": "Organization", "@id": ORGANIZATION_ID, name: siteConfig.name },
     publisher: {
       "@type": "Organization",
       "@id": ORGANIZATION_ID,
-      name: "ОСНОВА",
+      name: siteConfig.name,
       logo: {
         "@type": "ImageObject",
         url: absoluteUrl("/images/logo.png"),

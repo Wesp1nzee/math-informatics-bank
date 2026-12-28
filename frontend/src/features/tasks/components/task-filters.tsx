@@ -25,8 +25,8 @@ function FilterGroup<T extends string>({
   hrefFor: (value?: T) => string;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <span className="text-ink-faint text-sm">{label}</span>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <span className="text-ink-soft w-24 text-sm font-medium">{label}</span>
       <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
         {options.map((option) => {
           const active = option.value === current;
@@ -76,7 +76,7 @@ export function TaskFilters({
   ];
 
   return (
-    <div className="border-line mb-10 flex flex-col gap-3 border-b pb-6">
+    <div className="catalogue-filters">
       <FilterGroup
         label="Предмет"
         options={subjectOptions}
