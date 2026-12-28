@@ -1,9 +1,11 @@
 "use client";
+import { NewPreview } from "./new-preview";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { SUBJECT_LABEL } from "@/features/tasks/labels";
-import { tools, description, type Id } from "./registry";
+import { catalog as tools } from "./extra";
+import { description, type Id } from "./registry";
 import { completed, total } from "./progress";
 
 function Preview({ id }: { id: Id }) {
@@ -194,7 +196,7 @@ function Preview({ id }: { id: Id }) {
     </svg>
   );
 }
-function Card({ id }: { id: Id }) {
+function Card({ id }: { id: string }) {
   const tool = tools.find((t) => t.id === id)!;
   const [count, set] = useState(0);
   useEffect(() => {
@@ -203,7 +205,7 @@ function Card({ id }: { id: Id }) {
   }, [id]);
   return (
     <Link className="lab-card" href={"/lab/" + id} prefetch={false}>
-      <Preview id={id} />
+      {"labels" in tool ? <NewPreview tool={tool} /> : <Preview id={tool.id} />}
       <div>
         <small>
           {SUBJECT_LABEL[tool.subject]}

@@ -1,9 +1,10 @@
+import { Experiment } from "@/features/lab/experiment";
 import { getTasks } from "@/features/tasks/api";
 import { notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbJsonLd } from "@/lib/seo/json-ld";
-import { tools } from "@/features/lab/registry";
+import { catalog as tools } from "@/features/lab/extra";
 import { Workshop } from "@/features/lab/workshop";
 import "@/features/lab/lab.css";
 
@@ -25,6 +26,7 @@ export async function generateMetadata(props: Props) {
 }
 export default async function Page(props: Props) {
   const t = await resolve(props);
+  if ("labels" in t) return <Experiment tool={t} key={t.id} />;
   const pattern = {
     functions: /график|функци|логарифм/i,
     derivative: /производн|касател/i,

@@ -1,4 +1,4 @@
-import { tools } from "@/features/lab/registry";
+import { catalog as tools } from "@/features/lab/extra";
 import type { MetadataRoute } from "next";
 
 import { getPublishedArticles } from "@/features/articles/api";

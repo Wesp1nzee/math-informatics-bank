@@ -4,9 +4,9 @@ test("Каталог, фильтры, ссылки и темы", async ({ page }
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/lab");
-  await expect(page.locator(".lab-card")).toHaveCount(6);
+  await expect(page.locator(".lab-card")).toHaveCount(24);
   await page.getByRole("button", { name: "Информатика", exact: true }).click();
-  await expect(page.locator(".lab-card")).toHaveCount(3);
+  await expect(page.locator(".lab-card")).toHaveCount(12);
   await page.locator("header").getByRole("button", { name: "Сменить тему" }).click();
   for (const path of [
     "functions",
@@ -168,4 +168,31 @@ test("Поворот точки, перемещение плоскости и п
   await expect(axes).toHaveAttribute("d", before!);
   await page.getByLabel("Выражение от x").fill("alert(x)");
   await expect(page.locator(".lab [role=alert]")).toBeVisible();
+});
+test("Новые лаборатории открываются и пересчитываются", async ({ page }) => {
+  test.setTimeout(120000);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/lab");
+  const urls = await page
+    .locator(".lab-card")
+    .evaluateAll((links) => links.slice(6).map((a) => a.getAttribute("href")!));
+  expect(urls).toHaveLength(18);
+  for (const url of urls) {
+    await page.goto(url);
+    await page.getByText("Песочница", { exact: true }).click();
+    await expect(page.locator(".lab-stage svg")).toBeVisible();
+    const slider = page.getByRole("slider").first();
+    const before = await slider.inputValue();
+    await slider.press("ArrowRight");
+    await expect(slider).not.toHaveValue(before);
+    await page.getByText("Практика", { exact: true }).click();
+    await page.getByLabel("Упражнение").selectOption("6");
+    await page.getByText("Проверить", { exact: true }).click();
+    await expect(page.getByText(/Попробуй ещё раз/)).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+    ).toBeTruthy();
+  }
+  expect(errors).toEqual([]);
 });

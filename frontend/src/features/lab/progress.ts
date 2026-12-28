@@ -1,4 +1,4 @@
-import type { Id } from "./registry";
+type Id = string;
 export const total = 10;
 const key = (id: Id) => "mimir.lab.v1." + id;
 export function completed(id: Id): number[] {
