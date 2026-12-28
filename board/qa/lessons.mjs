@@ -134,7 +134,20 @@ try {
   await s.screenshot({ path: "test-results/student.png" });
   await click(t, "Видео");
   await t.locator(".gallery").waitFor();
+  const visibleEditorControls = () =>
+    t
+      .locator(".scene button")
+      .evaluateAll((buttons) =>
+        buttons.some((button) =>
+          button.checkVisibility({
+            opacityProperty: true,
+            visibilityProperty: true,
+          }),
+        ),
+      );
+  assert.equal(await visibleEditorControls(), false);
   await click(t, "Доска");
+  assert.equal(await visibleEditorControls(), true);
   for (const [source, viewer] of [
     [t, s],
     [s, t],

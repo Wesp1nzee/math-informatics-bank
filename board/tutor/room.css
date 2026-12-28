@@ -187,6 +187,8 @@
   touch-action: none;
 }
 .scene.backstage {
+  /* Some editor controls explicitly set visibility: visible. */
+  opacity: 0;
   visibility: hidden;
   position: absolute;
   inset: 0;
