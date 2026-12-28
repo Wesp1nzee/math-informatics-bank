@@ -2,7 +2,7 @@ name: site-bank
 
 services:
   caddy:
-    image: caddy:2.10-alpine
+    build: ./board
     restart: unless-stopped
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN}
@@ -22,6 +22,37 @@ services:
         condition: service_started
     networks:
       - internal
+
+  turn:
+    image: coturn/coturn:4.7.0-alpine
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - -c
+      - /dev/null
+      - --pidfile=/var/tmp/turnserver.pid
+      - --log-file=stdout
+      - --no-cli
+      - --no-tls
+      - --no-dtls
+      - --no-multicast-peers
+      - --use-auth-secret
+      - --static-auth-secret=${TURN_SECRET:?set TURN_SECRET}
+      - --realm=${TURN_HOST:?set TURN_HOST}
+      - --external-ip=${TURN_EXTERNAL_IP:?set TURN_EXTERNAL_IP}
+      - --listening-ip=${TURN_BIND_IP:-${TURN_EXTERNAL_IP:?set TURN_EXTERNAL_IP}}
+      - --relay-ip=${TURN_BIND_IP:-${TURN_EXTERNAL_IP:?set TURN_EXTERNAL_IP}}
+      - --listening-port=3478
+      - --min-port=49160
+      - --max-port=49200
+      - --user-quota=8
+      - --total-quota=100
+      - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=172.16.0.0-172.31.255.255
+      - --denied-peer-ip=192.168.0.0-192.168.255.255
+      - --denied-peer-ip=169.254.0.0-169.254.255.255
+      - --denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+      - --denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
 
   web:
     build:

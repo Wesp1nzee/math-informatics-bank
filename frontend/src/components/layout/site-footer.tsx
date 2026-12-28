@@ -24,6 +24,9 @@ export function SiteFooter() {
             aria-label="Нижняя навигация"
             className="desk:col-span-3 col-span-6 grid content-start gap-1"
           >
+            <a href="/uroki" className="text-ink-soft hover:text-accent py-1.5">
+              Кабинет преподавателя
+            </a>
             {footerNav.map((item) => (
               <Link
                 key={item.href}

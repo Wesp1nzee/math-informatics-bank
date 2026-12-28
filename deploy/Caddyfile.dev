@@ -1,0 +1,26 @@
+{
+	admin off
+	auto_https off
+}
+
+http://127.0.0.1:3210 {
+	bind 127.0.0.1
+	handle_path /urok/* {
+		root * ./board/tutor/dist
+		header {
+			Permissions-Policy "camera=(self), microphone=(self), display-capture=(self), geolocation=()"
+			X-Frame-Options "DENY"
+			X-Robots-Tag "noindex, nofollow"
+			Cache-Control no-store
+		}
+		@lesson path_regexp ^/[a-f0-9-]{36}$
+		rewrite @lesson /index.html
+		file_server
+	}
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8100
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3111
+	}
+}
