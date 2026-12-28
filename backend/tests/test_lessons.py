@@ -153,6 +153,19 @@ async def test_read_only_websocket_and_revocation(client):
         assert not (await pupil.read())["host"]
         pair = (await pupil.read())["pair"]
         assert (await host.read())["pair"] == pair
+
+        async def present(sender, active, expected):
+            sender.send({"type": "present", "pair": pair, "data": {"active": active}})
+            state = {"type": "presenter", "pair": pair, "host": expected}
+            assert await host.read() == state
+            assert await pupil.read() == state
+
+        await present(pupil, True, False)
+        await present(host, True, False)
+        await present(host, False, None)
+        await present(host, True, True)
+        await present(pupil, False, True)
+        await present(host, False, None)
         delta = {
             "type": "board",
             "data": {"lane": "scene", "text": "{}", "last": True},

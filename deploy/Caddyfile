@@ -12,7 +12,7 @@ www.{$SITE_DOMAIN} {
 	handle_path /urok/* {
 		root * /srv/board
 		header {
-			Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
+			Permissions-Policy "camera=(self), microphone=(self), display-capture=(self), geolocation=()"
 			X-Frame-Options "DENY"
 			X-Content-Type-Options nosniff
 			X-Robots-Tag "noindex, nofollow"

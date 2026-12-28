@@ -30,11 +30,13 @@ import type { BoardData } from "./storage";
 import type { Editor } from "./model";
 
 export function Board({
+  visible,
   initial,
   onReady,
   pointer,
   dark,
 }: {
+  visible: boolean;
   initial: BoardData;
   onReady: (api: Editor) => void;
   pointer: ExcalidrawProps["onPointerUpdate"];
@@ -148,7 +150,7 @@ export function Board({
           autoFocus
           aiEnabled={false}
           validateEmbeddable={false}
-          handleKeyboardGlobally
+          handleKeyboardGlobally={visible}
           langCode="ru-RU"
           onInitialize={(editor) => {
             init(editor);
@@ -171,7 +173,7 @@ export function Board({
         {empty && (
           <section className="tb tb-welcome">
             <div className="tb-sketch">
-              <img src="/mimir/stack.webp" alt="" />
+              <PenLine />
             </div>
             <h1>С чего начнём урок?</h1>
             <p>Выберите задачу или перенесите PDF на доску</p>

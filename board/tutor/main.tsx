@@ -5,7 +5,6 @@ import {
   Camera,
   CameraOff,
   Check,
-  Copy,
   Maximize,
   Mic,
   MicOff,
@@ -15,6 +14,13 @@ import {
   Sun,
   ArrowRight,
   X,
+  MonitorUp,
+  ScreenShareOff,
+  Presentation,
+  Users,
+  Video as VideoIcon,
+  UserRound,
+  Link2,
   PanelRight,
   PanelRightClose,
 } from "lucide-react";
@@ -98,16 +104,20 @@ function Video({
         style={{ opacity: camera ? 1 : 0 }}
       />
       {!camera && (
-        <img
-          className="avatar"
-          alt=""
-          src={local ? "/mimir/signal.webp" : "/mimir/bloom.webp"}
-        />
+        <span className="avatar" aria-hidden>
+          {local ? (
+            <UserRound size={40} />
+          ) : (
+            label.trim().charAt(0).toUpperCase()
+          )}
+        </span>
       )}
-      <span className="caption">
-        {!audio && <MicOff size={14} />}
-        {label}
-      </span>
+      {!audio && (
+        <span className="muted" title="Микрофон выключен">
+          <MicOff size={16} />
+        </span>
+      )}
+      <span className="caption">{label}</span>
       {blocked && stream && (
         <button
           className="unlock"
@@ -163,6 +173,27 @@ function Controls({ media }: { media: Local }) {
   );
 }
 
+function Display({ stream }: { stream: MediaStream | null }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = ref.current!;
+    video.srcObject = stream;
+    return () => {
+      video.srcObject = null;
+    };
+  }, [stream]);
+  return (
+    <video
+      className="display"
+      ref={ref}
+      autoPlay
+      muted
+      playsInline
+      aria-label="Демонстрация экрана"
+    />
+  );
+}
+
 function Timer() {
   const [start] = useState(() => Date.now());
   const [elapsed, tick] = useState(0);
@@ -187,6 +218,8 @@ function Live({
   const [ended, end] = useState(!!lesson.ended);
   const [api, ready] = useState<Editor>();
   const [full, fullscreen] = useState(false);
+  const [videoMode, videosOnly] = useState(false);
+  const [people, listPeople] = useState(false);
   const [panel, show] = useState(true);
   const [copied, mark] = useState(false);
   const [error, warn] = useState("");
@@ -211,12 +244,38 @@ function Live({
     },
     [host, exit, stop],
   );
-  const { status, guest, online, remote, devices, pointer } = useConnection(
-    host,
-    ended ? undefined : api,
-    media.stream,
-    finished,
-  );
+  const {
+    status,
+    guest,
+    online,
+    remote,
+    devices,
+    pointer,
+    stage,
+    connected,
+    screenError,
+    dismissScreenError,
+    toggleScreen,
+  } = useConnection(host, ended ? undefined : api, media.stream, finished);
+  const presenting = !!stage.source && !ended;
+  const gallery = videoMode && !ended && !presenting;
+  const otherName = host ? guest?.name || "Ученик" : "Преподаватель";
+  const canStop = host || stage.source === "local";
+  const screenTitle =
+    !connected && !presenting
+      ? "Показ экрана доступен после подключения собеседника"
+      : presenting
+      ? canStop
+        ? "Остановить показ"
+        : "Преподаватель показывает экран"
+      : stage.pending
+      ? "Выберите окно"
+      : "Показать экран";
+  useEffect(() => {
+    if (presenting) {
+      videosOnly(false);
+    }
+  }, [presenting]);
   useEffect(() => {
     const update = () => fullscreen(!!doc.fullscreenElement);
     doc.addEventListener("fullscreenchange", update);
@@ -269,19 +328,44 @@ function Live({
   return (
     <div className={`room${dark ? " night" : ""}`}>
       <header className="room-top">
-        {host && (
-          <a className="icon-btn" href="/uroki" title="Мои занятия">
-            <ArrowLeft size={18} />
-          </a>
+        <div className="room-ident">
+          {host && (
+            <a className="icon-btn" href="/uroki" title="Мои занятия">
+              <ArrowLeft size={20} />
+            </a>
+          )}
+          <Brand />
+          <span
+            className={`connection${online ? " connected" : ""}`}
+            role="status"
+          >
+            {ended ? "Локальная доска" : status}
+          </span>
+        </div>
+        {presenting ? (
+          <div className="presenting" role="status">
+            <MonitorUp size={18} />
+            <span>
+              {stage.source === "local"
+                ? "Вы показываете экран"
+                : `Экран · ${otherName}`}
+            </span>
+            {canStop && <button onClick={toggleScreen}>Остановить</button>}
+          </div>
+        ) : (
+          !ended && (
+            <div className="modes" role="group" aria-label="Вид занятия">
+              <button aria-pressed={!gallery} onClick={() => videosOnly(false)}>
+                <Presentation size={18} />
+                Доска
+              </button>
+              <button aria-pressed={gallery} onClick={() => videosOnly(true)}>
+                <VideoIcon size={18} />
+                Видео
+              </button>
+            </div>
+          )
         )}
-        <Brand />
-        <strong>{lesson.title}</strong>
-        <span
-          className={`connection${online ? " connected" : ""}`}
-          role="status"
-        >
-          {ended ? "Локальная доска" : status}
-        </span>
         <div className="room-actions">
           {host && !ended && (
             <button
@@ -289,46 +373,55 @@ function Live({
               className="invite"
               title="Скопировать ссылку"
             >
-              {copied ? <Check size={17} /> : <Copy size={17} />}
-              <span>{copied ? "Скопировано" : "Ссылка"}</span>
-            </button>
-          )}
-          <button
-            title="Сменить тему"
-            onClick={() => {
-              theme(!dark);
-              win.localStorage.setItem("theme", dark ? "light" : "dark");
-            }}
-          >
-            {dark ? <Sun /> : <Moon />}
-          </button>
-          {doc.fullscreenEnabled && (
-            <button
-              title="Полноэкранный режим"
-              onClick={() =>
-                full
-                  ? doc.exitFullscreen()
-                  : doc.documentElement.requestFullscreen()
-              }
-            >
-              {full ? <Minimize /> : <Maximize />}
+              {copied ? <Check size={18} /> : <Link2 size={18} />}
+              <span>{copied ? "Скопировано" : "Пригласить"}</span>
             </button>
           )}
           {!ended && (
             <button
-              title="Показать или скрыть видео"
-              onClick={() => show(!panel)}
+              className="people"
+              title="Участники"
+              aria-expanded={people}
+              onClick={() => listPeople(!people)}
             >
-              {panel ? <PanelRightClose /> : <PanelRight />}
+              <Users size={20} />
+              {online ? 2 : 1}
             </button>
           )}
         </div>
       </header>
-      <div className="workspace">
-        <div className="scene">
+      {people && !ended && (
+        <aside className="people-list">
+          <div>
+            <strong>Участники</strong>
+            <button title="Закрыть" onClick={() => listPeople(false)}>
+              <X size={18} />
+            </button>
+          </div>
+          <p>Вы · {host ? "Преподаватель" : lesson.name}</p>
+          <p>{online ? otherName : "Собеседник не подключён"}</p>
+          {host && guest?.admitted && (
+            <button
+              className="remove"
+              onClick={() => {
+                listPeople(false);
+                void decide(false);
+              }}
+            >
+              Отключить ученика
+            </button>
+          )}
+        </aside>
+      )}
+      <div className={`workspace${gallery ? " gallery" : ""}`}>
+        <div
+          className={`scene${presenting || gallery ? " backstage" : ""}`}
+          inert={presenting || gallery}
+        >
           {host && initial ? (
             <Board
               initial={initial}
+              visible={!gallery && !presenting}
               dark={dark}
               onReady={ready}
               pointer={({ pointer: p, button }) =>
@@ -349,25 +442,16 @@ function Live({
             </main>
           )}
         </div>
+        {presenting && <Display stream={stage.stream} />}
         {!ended && (
-          <aside className={`videos${panel ? "" : " hidden-panel"}`}>
+          <aside className={`videos${panel || gallery ? "" : " hidden-panel"}`}>
             <Video
-              label={host ? guest?.name || "Ученик" : "Преподаватель"}
+              label={otherName}
               stream={remote}
               camera={devices.video}
               audio={devices.audio}
             />
             <Self media={media} />
-            {host && guest?.admitted && (
-              <button className="remove" onClick={() => decide(false)}>
-                Отключить ученика
-              </button>
-            )}
-            {host && !guest && (
-              <button className="share" onClick={copy}>
-                {copied ? "Ссылка скопирована" : "Пригласить ученика"}
-              </button>
-            )}
           </aside>
         )}
       </div>
@@ -384,19 +468,80 @@ function Live({
           </button>
         </div>
       )}
-      {!ended && (
-        <footer className="room-bottom">
-          <Timer />
-          <Controls media={media} />
-          <button className="hangup" onClick={leave}>
-            <PhoneOff size={19} />
-            {host ? "Завершить" : "Выйти"}
-          </button>
-        </footer>
-      )}
-      {(error || media.error) && !ended && (
-        <div role="alert" className="issue" onClick={() => warn("")}>
-          {error || media.error}
+      <footer className="room-bottom">
+        <div className="details">
+          {!ended && <Timer />}
+          <strong>{lesson.title}</strong>
+        </div>
+        {!ended && (
+          <div className="controls">
+            <Controls media={media} />
+            <button
+              className="present"
+              aria-pressed={presenting}
+              disabled={stage.pending || (presenting ? !canStop : !connected)}
+              title={screenTitle}
+              onClick={toggleScreen}
+            >
+              {presenting ? (
+                <ScreenShareOff size={22} />
+              ) : (
+                <MonitorUp size={22} />
+              )}
+            </button>
+            <button
+              className="hangup"
+              title={host ? "Завершить" : "Выйти"}
+              onClick={leave}
+            >
+              <PhoneOff size={22} />
+            </button>
+          </div>
+        )}
+        <div className="tools">
+          {!gallery && !presenting && (
+            <button
+              title="Сменить тему"
+              onClick={() => {
+                theme(!dark);
+                win.localStorage.setItem("theme", dark ? "light" : "dark");
+              }}
+            >
+              {dark ? <Sun /> : <Moon />}
+            </button>
+          )}
+          {!ended && !gallery && (
+            <button
+              title="Показать или скрыть видео"
+              onClick={() => show(!panel)}
+            >
+              {panel ? <PanelRightClose /> : <PanelRight />}
+            </button>
+          )}
+          {doc.fullscreenEnabled && (
+            <button
+              title="Полноэкранный режим"
+              onClick={() =>
+                full
+                  ? doc.exitFullscreen()
+                  : doc.documentElement.requestFullscreen()
+              }
+            >
+              {full ? <Minimize /> : <Maximize />}
+            </button>
+          )}
+        </div>
+      </footer>
+      {(error || screenError || media.error) && !ended && (
+        <div
+          role="alert"
+          className="issue"
+          onClick={() => {
+            warn("");
+            dismissScreenError();
+          }}
+        >
+          {error || screenError || media.error}
         </div>
       )}
     </div>
@@ -561,7 +706,7 @@ function Lobby() {
                   <p>
                     {waiting
                       ? "Преподаватель получил вашу заявку. Страница откроется автоматически."
-                      : "Камеру и микрофон можно включить сейчас или в ходе урока."}
+                      : "Проверьте камеру и микрофон перед входом."}
                   </p>
                   {!waiting && (
                     <form

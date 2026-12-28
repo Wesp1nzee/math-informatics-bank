@@ -2,8 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Collaborator } from "@excalidraw/excalidraw/types";
 
+import { emptyStage, presentation } from "./presentation";
+
 import { endpoint, win } from "./room";
 import { publish, viewer } from "./sync";
+
+import type { Stage } from "./presentation";
 
 import type { Editor } from "./model";
 
@@ -74,13 +78,17 @@ export function useDevices() {
   return { stream, toggle, error, busy, stop };
 }
 
-// One offerer, two stable transceivers. Switching devices never renegotiates the call.
+// One offerer, three stable tracks. Screen and camera are always separate.
 function call(
   host: boolean,
   iceServers: RTCIceServer[],
   signal: (data: Signal) => void,
   remote: (stream: MediaStream | null) => void,
   status: (text: string) => void,
+  connected: (ready: boolean) => void,
+  present: (active: boolean) => void,
+  render: (stage: Stage) => void,
+  warn: (message: string) => void,
 ) {
   const pc = new win.RTCPeerConnection({ iceServers });
   const received = new win.MediaStream();
@@ -101,8 +109,25 @@ function call(
   if (host) {
     pc.addTransceiver("audio", { direction: "sendrecv" });
     pc.addTransceiver("video", { direction: "sendrecv" });
+    pc.addTransceiver("video", { direction: "sendrecv" });
   }
-  pc.ontrack = ({ track }) => {
+  // The answerer receives the same m-line order as the teacher's offer.
+  const screen = () =>
+    pc.getTransceivers().filter((t) => t.receiver.track.kind === "video")[1];
+  const sharing = presentation(
+    host,
+    present,
+    async (track) => {
+      await screen().sender.replaceTrack(track);
+    },
+    render,
+    warn,
+  );
+  pc.ontrack = ({ track, transceiver }) => {
+    if (transceiver === screen()) {
+      sharing.setRemote(track);
+      return;
+    }
     received.addTrack(track);
     remote(new win.MediaStream(received.getTracks()));
   };
@@ -114,6 +139,9 @@ function call(
   async function replace(stream: MediaStream) {
     local = stream;
     for (const transceiver of pc.getTransceivers()) {
+      if (transceiver === screen()) {
+        continue;
+      }
       const track = stream
         .getTracks()
         .find((t) => t.kind === transceiver.receiver.track.kind);
@@ -167,11 +195,13 @@ function call(
       return;
     }
     const state = pc.connectionState;
+    connected(state === "connected");
     win.clearTimeout(retry);
     if (state === "connected") {
       status("На связи");
     }
     if (state === "disconnected" || state === "failed") {
+      sharing.interrupt();
       status("Восстановление звонка…");
       retry = win.setTimeout(
         () => (host ? handle({ restart: true }) : signal({ restart: true })),
@@ -181,6 +211,7 @@ function call(
   };
   return {
     handle,
+    sharing,
     set(stream: MediaStream) {
       void replace(stream).catch(() => {
         if (!closed) {
@@ -192,6 +223,7 @@ function call(
       closed = true;
       win.clearInterval(watchdog);
       win.clearTimeout(retry);
+      sharing.close();
       pc.close();
       remote(null);
     },
@@ -204,6 +236,10 @@ export function useConnection(
   local: MediaStream,
   finished: (code: number) => void,
 ) {
+  const [connected, setConnected] = useState(false);
+  const [stage, setStage] = useState(emptyStage);
+  const [screenError, warn] = useState("");
+  const sharing = useRef<ReturnType<typeof presentation> | null>(null);
   const [online, setOnline] = useState(false);
   const [status, setStatus] = useState("Подключаемся…");
   const [guest, setGuest] = useState<Participant | null>(null);
@@ -246,6 +282,7 @@ export function useConnection(
     };
     function reset() {
       pair = "";
+      sharing.current = null;
       rtc?.close();
       rtc = undefined;
       receiver?.stop();
@@ -253,6 +290,7 @@ export function useConnection(
       publisher.current?.stop();
       publisher.current = null;
       setDevices({ audio: false, video: false });
+      setConnected(false);
       setOnline(false);
     }
     function connect() {
@@ -307,7 +345,12 @@ export function useConnection(
               (payload) => send("signal", payload),
               setRemote,
               setStatus,
+              setConnected,
+              (active) => send("present", { active }),
+              setStage,
+              warn,
             );
+            sharing.current = rtc.sharing;
             update.current();
             if (host) {
               rtc.handle({ restart: true });
@@ -316,6 +359,9 @@ export function useConnection(
             setStatus("Доступна только доска");
           }
         } else if (pair && msg.pair === pair) {
+          if (msg.type === "presenter") {
+            rtc?.sharing.setPresenter(msg.host);
+          }
           if (msg.type === "signal") {
             rtc?.handle(msg.data);
           }
@@ -329,7 +375,10 @@ export function useConnection(
       };
     }
     connect();
+    const hide = () => rtc?.sharing.close();
+    win.addEventListener("pagehide", hide);
     return () => {
+      win.removeEventListener("pagehide", hide);
       stopped = true;
       win.clearTimeout(reconnect);
       update.current = () => {};
@@ -341,6 +390,14 @@ export function useConnection(
   }, [host, api, finished]);
   return {
     guest,
+    connected,
+    stage,
+    screenError,
+    dismissScreenError: () => warn(""),
+    toggleScreen: () => {
+      warn("");
+      sharing.current?.toggle();
+    },
     status,
     online,
     remote,

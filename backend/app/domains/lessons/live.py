@@ -22,6 +22,7 @@ class Peer:
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     pair: str | None = None
     ready: bool = False
+    presenting: bool = False
 
     async def send(self, message: dict) -> None:
         async with self.lock:
@@ -58,6 +59,7 @@ async def disconnect(lesson_id: UUID, host: bool, code: int) -> None:
         other = peers.get((lesson_id, not host))
         if other:
             other.pair = None
+            other.presenting = False
             await other.send({"type": "offline"})
         await peer.close(code)
 
@@ -88,6 +90,8 @@ def permitted(message: dict, host: bool) -> bool:
                 and isinstance(data.get("text"), str)
                 and isinstance(data.get("last"), bool)
             )
+        case "present":
+            return isinstance(data.get("active"), bool)
         case "devices":
             return all(isinstance(data.get(key), bool) for key in ("audio", "video"))
         case "signal":
@@ -134,6 +138,7 @@ async def stream(socket: WebSocket, lesson_id: UUID) -> None:
         if other and other.ready and peers.get(key) is peer and not peer.pair:
             pair = uuid4().hex
             peer.pair = other.pair = pair
+            other.presenting = False
             await peer.send({"type": "online", "pair": pair})
             await other.send({"type": "online", "pair": pair})
         deadline = time.monotonic() + 30
@@ -165,7 +170,21 @@ async def stream(socket: WebSocket, lesson_id: UUID) -> None:
                 and peers.get(key) is peer
                 and message.get("pair") == peer.pair
             ):
-                await other.send(message)
+                if message["type"] == "present":
+                    # The first presenter keeps the stage. Only the teacher can
+                    # stop someone else's presentation. Never relay a claimed role.
+                    if message["data"]["active"]:
+                        if not other.presenting:
+                            peer.presenting = True
+                    else:
+                        peer.presenting = False
+                        if host:
+                            other.presenting = False
+                    presenter = host if peer.presenting else not host if other.presenting else None
+                    state = {"type": "presenter", "pair": peer.pair, "host": presenter}
+                    await asyncio.gather(peer.send(state), other.send(state))
+                else:
+                    await other.send(message)
     except ValueError, KeyError, RecursionError:
         await peer.close(1008)
     except WebSocketDisconnect, OSError:

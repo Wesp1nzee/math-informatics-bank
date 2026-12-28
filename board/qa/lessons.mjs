@@ -83,6 +83,8 @@ try {
   await t.getByLabel("Название занятия").fill("Производная функции");
   await click(t, "Создать занятие");
   await t.waitForURL("**/urok/*");
+  await t.getByTitle("Включить камеру").waitFor();
+  await t.screenshot({ path: "test-results/lobby.png" });
   await devices(t);
   await click(t, "Войти в занятие");
   await t.getByText("Ждём ученика").waitFor();
@@ -92,6 +94,8 @@ try {
   const link = await t.evaluate(() => navigator.clipboard.readText());
   assert(link.startsWith(t.url() + "#"));
   await s.goto(link);
+  await s.getByLabel("Ваше имя").waitFor();
+  await s.screenshot({ path: "test-results/entry.png" });
   await devices(s);
   await s.getByLabel("Ваше имя").fill("Алексей");
   await click(s, "Запросить вход");
@@ -128,6 +132,54 @@ try {
   await t.waitForTimeout(650);
   await t.screenshot({ path: "test-results/teacher.png" });
   await s.screenshot({ path: "test-results/student.png" });
+  await click(t, "Видео");
+  await t.locator(".gallery").waitFor();
+  await click(t, "Доска");
+  for (const [source, viewer] of [
+    [t, s],
+    [s, t],
+  ]) {
+    await source.bringToFront();
+    await source.getByTitle("Показать экран").click();
+    await source.locator("video.display").waitFor({ timeout: 8000 });
+    await viewer.waitForFunction(
+      () => document.querySelector("video.display")?.videoWidth > 0,
+    );
+    const track = await source.evaluateHandle(
+      () =>
+        document.querySelector("video.display").srcObject.getVideoTracks()[0],
+    );
+    assert(
+      await viewer.evaluate(() => {
+        const camera = document.querySelector(".video-tile video:not(.self)");
+        return (
+          camera.videoWidth > 0 &&
+          camera.srcObject.getVideoTracks()[0] !==
+            document
+              .querySelector("video.display")
+              .srcObject.getVideoTracks()[0]
+        );
+      }),
+    );
+    if (source === t) {
+      await s.screenshot({ path: "test-results/screen.png" });
+      await t.getByTitle("Выключить камеру").click();
+      await s.waitForFunction(
+        () =>
+          document.querySelector(".video-tile video:not(.self)").style
+            .opacity === "0",
+      );
+      assert.equal(await track.evaluate((t) => t.readyState), "live");
+      await t.getByTitle("Включить камеру").click();
+    }
+    await t.getByTitle("Остановить показ").click();
+    for (const page of [source, viewer]) {
+      await page.locator("video.display").waitFor({ state: "detached" });
+      await page.locator(".scene").waitFor({ state: "visible" });
+    }
+    assert.equal(await track.evaluate((t) => t.readyState), "ended");
+  }
+  console.log("Both screen directions and teacher stop OK");
   const lastOrder = () => scene.findLast((frame) => frame.order).order;
   const ink = scene
     .flatMap((f) => f.changes)
@@ -144,6 +196,7 @@ try {
     "Redo was not mirrored",
   );
   const { y } = scene.at(-1).view;
+  await t.mouse.move(550, 490);
   await t.mouse.wheel(0, 100);
   await waitForScene(
     () => scene.at(-1).view.y !== y,
@@ -167,8 +220,17 @@ try {
   await s.waitForFunction(
     () => document.querySelector("video:not(.self)").style.opacity === "0",
   );
+  await t.getByTitle("Показать экран").click();
+  await s.waitForFunction(
+    () => document.querySelector("video.display")?.videoWidth > 0,
+  );
+  const oldTrack = await t.evaluateHandle(
+    () => document.querySelector("video.display").srcObject.getVideoTracks()[0],
+  );
   const count = images.length;
   await s.reload();
+  await t.locator("video.display").waitFor({ state: "detached" });
+  assert.equal(await oldTrack.evaluate((track) => track.readyState), "ended");
   await click(s, "Войти в занятие");
   await s.getByText("На связи", { exact: true }).waitFor();
   await s.waitForTimeout(1200);
